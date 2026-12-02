@@ -1,0 +1,42 @@
+---
+name: Security Invariants
+description: The security rules server-expressjs must never relax, covering storage paths, secret hashing, sign-in, guards and jar inspection.
+---
+
+# Security Invariants
+
+The threat models are `wiki/security/artifact-upload.md` and `wiki/security/external-fetch.md`.
+Their `Open` sections name what is not defended yet.
+
+## Paths and uploads
+
+* **Never build a filesystem path from user input.** Uploaded filenames are stored as data.
+  The path a file is written to is an opaque key from `generateStorageKey()` in
+  `src/storage/index.ts`. This is the whole path-traversal defence and it has no exceptions.
+* **`src/lib/zip.ts` never decompresses, and must not start.** Every fact the upload path
+  needs is in the central directory. Extracting to learn a size is how a zip bomb wins.
+* **The nine ordered upload checks live in `src/modules/product/jar.ts`.**
+* **`/sources/resolve` goes through the private-range check in `src/lib/net.ts`**, which keeps
+  it from being SSRF.
+
+## Secrets
+
+* Passwords are hashed with scrypt from `node:crypto`, which needs no native build.
+* API tokens and refresh tokens are stored as SHA-256 digests, with a separate non-secret
+  prefix for lookup and display.
+* A token is returned by exactly one route, once, at creation.
+
+## Sign-in
+
+* **A failed sign-in must not reveal which addresses are registered.** The unknown-account
+  path verifies against a decoy hash so it costs the same as the wrong-password path, and
+  both return the same code and the same words.
+* **An access token being valid is not enough.** Every request re-checks that the session it
+  names is still live, so signing out takes effect before the JWT expires.
+
+## Guards
+
+`requireSession` and `requireScope` in `src/modules/auth/middleware.ts` are different guards.
+A person's session satisfies any scope. An API token satisfies only what it was granted, and
+is refused where a person is required, so a leaked CI credential cannot mint itself a wider
+one.
