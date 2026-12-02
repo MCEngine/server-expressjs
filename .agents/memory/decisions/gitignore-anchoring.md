@@ -1,6 +1,6 @@
 ---
-name: memory-decisions-gitignore-anchoring
-description: Why ignore patterns naming a root artifact are anchored with a leading slash, and the guard that fails the suite if a source file is ever ignored again.
+name: Gitignore Anchoring Decision
+description: Why ignore patterns naming a root artifact are anchored with a leading slash, and the guard that fails the suite if a source file is ignored again.
 ---
 
 # Anchoring ignore patterns

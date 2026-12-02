@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-token-provenance
-description: This repository's entries in the token provenance plan — the plan table itself lives in MCEngine/client-reactjs.
+name: Token Provenance Task Record
+description: This repository's entries in the token provenance plan, whose plan table lives in MCEngine/client-reactjs.
 ---
 
 # Task: A token that names who minted it — server-expressjs entries

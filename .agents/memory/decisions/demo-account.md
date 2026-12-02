@@ -1,6 +1,6 @@
 ---
-name: memory-decisions-demo-account
-description: Why the demo account is seeded by the server rather than fixtured in the panel, why the panel asks the server for its credentials, and what enabling it actually costs.
+name: Demo Account Decision
+description: Why the demo account is seeded by the server, why the panel asks the server for its credentials, and what enabling it costs.
 ---
 
 # The demo account

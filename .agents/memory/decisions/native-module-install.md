@@ -1,5 +1,5 @@
 ---
-name: memory-decisions-native-module-install
+name: Native Module Install Decision
 description: Why npm ci runs with --ignore-scripts in the image, what it prevents, and the correction to an earlier claim about better-sqlite3 prebuilds.
 ---
 

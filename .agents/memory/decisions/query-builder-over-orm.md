@@ -1,5 +1,5 @@
 ---
-name: memory-decisions-query-builder-over-orm
+name: Query Builder over ORM Decision
 description: Why the persistence layer uses Kysely and hand-written migrations instead of Prisma, which the plan named.
 ---
 

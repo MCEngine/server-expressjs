@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-org-management
-description: Organizations a person can find and administer — the confirmed eight-task plan across two repositories, and the token-ownership hole found on the way.
+name: Organization Management Task Record
+description: Organizations a person can find and administer, the confirmed eight-task plan across two repositories, and the token-ownership hole found on the way.
 ---
 
 # Task: Organizations a person can find and administer

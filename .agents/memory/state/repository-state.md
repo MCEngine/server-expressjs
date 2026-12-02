@@ -1,5 +1,5 @@
 ---
-name: memory-state-repository-state
+name: Repository State
 description: What this repository contains right now, what it does not yet, and the next obvious step.
 ---
 
@@ -54,9 +54,6 @@ MCIdentity family under `/v1`, the economy family under `/api/economy`, and `/ap
 the plan and its entries are `../tasks/central-plugins.md`. Unset, none of it is mounted.
 
 ## Before 0.1.0
-
-`MCEngine/server-expressjs` is a **Mode B consumer** of the shared instruction set served by
-the `lxagents-agents-base` connector. It declares no overrides.
 
 **Exists:** `AGENTS.md`, `.claude/CLAUDE.md`, the six indexes under `.agents/index/`,
 `.agents/rules/repository.md`, `.agents/wiki/context/repository-map.md`, this memory tree,

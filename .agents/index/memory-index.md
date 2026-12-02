@@ -1,18 +1,15 @@
 ---
-name: memory-index
-description: Index of .agents/memory/ — task records, durable decisions, and current repository state.
+name: Memory Index
+description: Index of .agents/memory/, listing task records, durable decisions and the current repository state.
 ---
 
 # Memory Index
 
 **Scope:** `.agents/memory/`
-**Parent:** [root-index](root-index.md)
+**Parent:** [Root Index](root-index.md)
 
 Any file added to or removed from `.agents/memory/` is reflected here in the same commit.
-This index lists memory files only — never rules, never documentation.
-
-Memory is written freely and automatically; it is the one tree exempt from the discovery
-protocol's approval gate. See `{shared}/rules/memory-policy.md`.
+This index lists memory files only.
 
 ## State
 

@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-api-proxy-reachability
-description: This repository's entries in the API proxy reachability plan — the plan table itself lives in MCEngine/client-reactjs.
+name: API Proxy Reachability Task Record
+description: This repository's entries in the API proxy reachability plan, whose plan table lives in MCEngine/client-reactjs.
 ---
 
 # Task: An image that can reach its API anywhere — server-expressjs entries

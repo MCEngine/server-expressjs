@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-demo-and-landing
-description: Task record for the landing page, the demo account, and the register form's confirmation field — the five-task plan across two repositories.
+name: Demo and Landing Task Record
+description: Task record for the landing page, the demo account and the register form's confirmation field, the five-task plan across two repositories.
 ---
 
 # Task: A front door, and a way in without registering

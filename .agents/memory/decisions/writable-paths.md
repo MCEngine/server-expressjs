@@ -1,6 +1,6 @@
 ---
-name: memory-decisions-writable-paths
-description: Why the image defaults every writable path onto the declared volume, why startup fails loudly when one is not writable, and the guard that keeps the two in step.
+name: Writable Paths Decision
+description: Why the image defaults every writable path onto the declared volume, why startup fails loudly when one is not writable, and the guard that keeps them in step.
 ---
 
 # Writable paths in the image

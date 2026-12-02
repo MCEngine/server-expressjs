@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcpackage-uninstall
-description: A DELETE route for MCPackage's central package records, so /package uninstall can remove one — the confirmed plan across MCSeere/mcpackage and this repository.
+name: MCPackage Uninstall Task Record
+description: A DELETE route for MCPackage's central package records so /package uninstall can remove one, the confirmed plan across MCSeere/mcpackage and this repository.
 ---
 
 # Task: remove MCPackage's central package records

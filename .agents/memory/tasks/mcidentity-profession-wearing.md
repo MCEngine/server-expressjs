@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcidentity-profession-wearing
-description: MCIdentity 5.0.0 replaces identities with wearable professions keyed by the player UUID; the central routes and tables follow, with no data migration.
+name: MCIdentity Profession Wearing Task Record
+description: MCIdentity 5.0.0 replaces identities with wearable professions keyed by the player UUID, and the central routes and tables follow with no data migration.
 ---
 
 # Task: MCIdentity profession wearing

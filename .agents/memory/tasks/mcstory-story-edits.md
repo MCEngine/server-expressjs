@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcstory-story-edits
-description: Read and update one MCStory story by id, so /story create <prompt> can update an existing story with database.type central — the confirmed plan across MCIpos/mcstory and this repository.
+name: MCStory Story Edits Task Record
+description: Read and update one MCStory story by id so /story create can update an existing story in central mode, the confirmed plan across MCIpos/mcstory and this repository.
 ---
 
 # Task: read and update one MCStory story

@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-container-image
-description: Task record for containerizing the platform — the confirmed four-task plan across two repositories, with one entry appended per task as it lands.
+name: Container Image Task Record
+description: Task record for containerizing the platform, the confirmed four-task plan across two repositories with one entry per task.
 ---
 
 # Task: Container images for the server and the panel

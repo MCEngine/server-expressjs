@@ -1,6 +1,6 @@
 ---
-name: memory-decisions-version-addressed-by-path
-description: Why publishing writes to PUT /products/:id/versions/:version instead of POST to the collection, and why a version field in the body is refused rather than ignored.
+name: Version Addressed by Path Decision
+description: Why publishing writes to PUT /products/:id/versions/:version and why a version field in the body is refused rather than ignored.
 ---
 
 # A version is addressed by its path

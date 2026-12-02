@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-version-route
-description: Task record for addressing a product version by its path — the confirmed four-task plan across two repositories, with one entry appended per task as it lands.
+name: Version Route Task Record
+description: Task record for addressing a product version by its path, the confirmed four-task plan across two repositories with one entry per task.
 ---
 
 # Task: Address a version by its path
