@@ -1,12 +1,12 @@
 ---
-name: project-wiki-index
-description: Index of wiki/ — human-facing documentation for this repository, excluding the versioned logs.
+name: Project Wiki Index
+description: Index of wiki, the human-facing documentation for this repository excluding the versioned logs.
 ---
 
 # Project Wiki Index
 
 **Scope:** `wiki/`, except `wiki/logs/`
-**Parent:** [root-index](root-index.md)
+**Parent:** [Root Index](root-index.md)
 
 Any page added to or removed from `wiki/` is reflected here in the same commit. Pages here
 are plain markdown with no frontmatter. This index never writes into `.agents/`.
