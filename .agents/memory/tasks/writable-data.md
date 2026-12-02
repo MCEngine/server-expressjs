@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-writable-data
-description: Task record for the image defaulting its database onto a read-only path — the three-task plan, with one entry appended per task.
+name: Writable Data Task Record
+description: Task record for the image defaulting its database onto a read-only path, the three-task plan with one entry per task.
 ---
 
 # Task: The image's database default pointed at a read-only directory

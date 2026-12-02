@@ -1,5 +1,5 @@
 ---
-name: memory-decisions-container-image-shape
+name: Container Image Shape Decision
 description: The base images, the user, the healthcheck and the same-origin topology the two Dockerfiles assume, and why each was chosen.
 ---
 

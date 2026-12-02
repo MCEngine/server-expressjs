@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-central-plugins
-description: The central server for every MCEngine-family Minecraft plugin — routes each plugin's central client calls, the shared-secret guard, and the ask_global brain; the confirmed plan across six repositories.
+name: Central Plugins Task Record
+description: The central server for every MCEngine-family plugin, its shared-secret guard and the ask_global brain, the confirmed plan across six repositories.
 ---
 
 # Task: one central server for every plugin, and a brain behind `ask_global`

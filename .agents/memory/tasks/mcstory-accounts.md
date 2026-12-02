@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcstory-accounts
-description: MCStory's archive keyed by account (account_type + account_uuid) instead of player — the confirmed plan across MCIpos/mcstory and this repository.
+name: MCStory Accounts Task Record
+description: MCStory's archive keyed by account_type and account_uuid instead of player, the confirmed plan across MCIpos/mcstory and this repository.
 ---
 
 # Task: key MCStory's archive by account

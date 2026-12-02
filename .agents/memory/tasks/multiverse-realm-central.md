@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-multiverse-realm-central
-description: Central storage for MCMultiverse and MCRealm under /api/mcmultiverse and /api/mcrealm, the confirmed plan across three repositories, and one entry per task.
+name: MCMultiverse and MCRealm Central Task Record
+description: Central storage for MCMultiverse and MCRealm under /api/mcmultiverse and /api/mcrealm, the confirmed plan across three repositories with one entry per task.
 ---
 
 # Task: central storage for MCMultiverse and MCRealm

@@ -1,6 +1,6 @@
 ---
-name: memory-decisions-no-cors-layer
-description: This service has no CORS layer and hardcodes SameSite=Lax — what that rules out, why PANEL_ORIGIN is not that knob, and what adding one would take.
+name: No CORS Layer Decision
+description: Why this service has no CORS layer and hardcodes SameSite=Lax, why PANEL_ORIGIN is not that knob, and what adding one would take.
 ---
 
 # No CORS layer, and `PANEL_ORIGIN` is not one

@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcstory-central
-description: MCStory's central routes — the stories and achievements an MCStory game server syncs to this server; the confirmed plan across MCIpos/mcstory and this repository.
+name: MCStory Central Task Record
+description: MCStory's central routes for the stories and achievements a game server syncs here, the confirmed plan across MCIpos/mcstory and this repository.
 ---
 
 # Task: serve MCStory's archive centrally

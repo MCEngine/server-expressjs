@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-native-module-build
-description: Task record for fixing the image build that node-gyp broke — the confirmed three-task plan, with one entry appended per task as it lands.
+name: Native Module Build Task Record
+description: Task record for fixing the image build that node-gyp broke, the confirmed three-task plan with one entry per task.
 ---
 
 # Task: Fix the image build

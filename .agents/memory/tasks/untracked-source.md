@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-untracked-source
-description: Task record for a source file that was never committed because an ignore pattern over-matched — the three-task plan, with one entry appended per task.
+name: Untracked Source Task Record
+description: Task record for a source file never committed because an ignore pattern over-matched, the three-task plan with one entry per task.
 ---
 
 # Task: A source file the repository did not have

@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-mcpluginmanager-platform
-description: This repository's entries in the MCPluginManager platform plan — the plan table itself lives in MCEngine/plugin-manager.
+name: MCPluginManager Platform Task Record
+description: This repository's entries in the MCPluginManager platform plan, whose plan table lives in MCEngine/plugin-manager.
 ---
 
 # Task: MCPluginManager platform — server-expressjs entries

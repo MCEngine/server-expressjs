@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-news-and-pages
-description: News with Markdown bodies, a policy page, a CI/CD page, and a left-hand navigation — the confirmed eight-task plan across two repositories.
+name: News and Pages Task Record
+description: News with Markdown bodies, a policy page, a CI/CD page and a left-hand navigation, the confirmed eight-task plan across two repositories.
 ---
 
 # Task: News, two reference pages, and a nav that has outgrown the top bar

@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-same-origin-api
-description: This repository's entries in the same-origin API plan — the plan table itself lives in MCEngine/client-reactjs.
+name: Same-Origin API Task Record
+description: This repository's entries in the same-origin API plan, whose plan table lives in MCEngine/client-reactjs.
 ---
 
 # Task: One origin, documented as such — server-expressjs entries
