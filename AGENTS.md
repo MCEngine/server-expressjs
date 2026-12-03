@@ -38,6 +38,7 @@ Minecraft plugins.
 | Schema, migrations and providers | [`.agents/database/persistence.md`](.agents/database/persistence.md) |
 | Security invariants | [`.agents/security/security-invariants.md`](.agents/security/security-invariants.md) |
 | Domain invariants | [`.agents/domain/domain-invariants.md`](.agents/domain/domain-invariants.md) |
+| Step-by-step procedures for repeatable tasks | [`.agents/index/skills-index.md`](.agents/index/skills-index.md) |
 | Every index | [`.agents/index/root-index.md`](.agents/index/root-index.md) |
 | Prior work and decisions | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
 
