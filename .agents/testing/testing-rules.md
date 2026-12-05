@@ -1,9 +1,22 @@
 ---
 name: Testing Rules
-description: How the Vitest suites of server-expressjs build apps, configs and databases, and the guards that run inside npm run check.
+description: How the Vitest suites of server-expressjs build apps, configs and databases, what verify means, and the guards that run inside npm run check.
+tags:
+  - agents/domain
+  - area/testing
+related:
+  - "[[run-the-checks]]"
+  - "[[0005-gitignore-anchoring]]"
+  - "[[0006-writable-paths]]"
+source-paths:
+  - test/
+  - vitest.config.ts
+updated: 2026-12-05
 ---
 
 # Testing Rules
+
+`npm run check` is the definition of verified: `tsc --noEmit`, then the full Vitest suite. A task is verified only when both halves pass.
 
 Suites are `test/**/*.test.ts`, run by Vitest with Supertest.
 
@@ -18,10 +31,9 @@ Suites are `test/**/*.test.ts`, run by Vitest with Supertest.
 
 ## Guards inside `npm run check`
 
-* Nothing under `src/` may be git-ignored (`test/repository.test.ts`). See
-  [`../memory/decisions/gitignore-anchoring.md`](../memory/decisions/gitignore-anchoring.md).
+* Nothing under `src/` may be git-ignored (`test/repository.test.ts`). See [[0005-gitignore-anchoring]].
 * Every path the image's runtime stage defaults to must be absolute and under its declared
   `VOLUME` (`test/image.test.ts`). See
-  [`../memory/decisions/writable-paths.md`](../memory/decisions/writable-paths.md).
+  [[0006-writable-paths]].
 * Every directory the configuration requires is checked for writability before the first
   connection (`test/writable.test.ts`).

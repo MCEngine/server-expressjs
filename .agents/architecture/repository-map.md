@@ -1,76 +1,67 @@
 ---
 name: Repository Map
-description: Orientation for agents in server-expressjs, covering what lives where, the stack, the commands, the version carrier and what is deliberately absent.
+description: What lives where in server-expressjs, the stack, the package scripts, the version carrier and what is deliberately absent.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[app-structure]]"
+  - "[[run-the-checks]]"
+  - "[[container-image]]"
+source-paths:
+  - package.json
+  - tsconfig.json
+  - src/
+updated: 2026-12-05
 ---
 
 # Repository Map
 
-What the service is, for a person: [`wiki/information/overview.md`](../../../wiki/information/overview.md).
+`MCEngine/server-expressjs`, package `@mcengine/server-expressjs`, MIT license, is the central Express server behind MCPluginManager. Human overview: `wiki/information/overview.md`.
 
 ## Identity
 
-* Repository `MCEngine/server-expressjs`, package `@mcengine/server-expressjs`, MIT license.
-* The central server behind MCPluginManager. Its clients are `MCEngine/plugin-manager` and
-  `MCEngine/client-reactjs`, plus the MCEngine-family plugins that use the central routes.
-* **Version carrier:** `version` in `package.json` (currently `0.7.0`). Each version has a
-  change log at `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`. Releases are git tags and
-  GitHub releases.
+- Clients of the HTTP API: `MCEngine/plugin-manager`, `MCEngine/client-reactjs`, and the MCEngine-family Minecraft plugins that use the central routes.
+- Version carrier: `version` in `package.json` (`0.7.0`). Each version has a change log at `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`.
 
 ## Stack
 
-Node 22 or later, Express 5, TypeScript in strict mode with `noUncheckedIndexedAccess` and
-`exactOptionalPropertyTypes`, Zod for the environment schema, Kysely over SQLite,
-PostgreSQL, MySQL and MariaDB, Vitest with Supertest.
+- Node `>=22` (`engines`), ES modules, Express 5, TypeScript 5.8 in strict mode with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- Runtime dependencies: `better-sqlite3`, `busboy`, `express`, `jose`, `kysely`, `mysql2`, `pg`, `zod`.
+- Tests: Vitest with Supertest. Commands: [[run-the-checks]].
 
-## Commands
+## Structure
 
-| Command | Purpose |
-|---|---|
-| `npm run check` | Typecheck, then the full suite. This is what verify means. |
-| `npm run typecheck` | `tsc --noEmit` over `src/` and `test/` |
-| `npm test` | Vitest, once |
-| `npm run build` | Compile `src/` to `dist/` with `tsconfig.build.json` |
-| `npm start` | Run the compiled output, as production does |
-| `npm run dev` | Watch mode through `tsx`, no build step |
+| Path | Role |
+|------|------|
+| `src/index.ts` | Loads config, listens, shuts down on SIGTERM |
+| `src/app.ts` | Builds the app from its dependencies and never listens |
+| `src/config.ts` | The environment schema and the only reader of `process.env` |
+| `src/errors.ts` | `ApiError` and one constructor per status |
+| `src/http/` | Request context, error handler, one-file multipart, route params |
+| `src/routes/` | `health.ts` (liveness and readiness) and `meta.ts` (`GET /api/v1/meta`) |
+| `src/lib/` | Logger, ULIDs, clock, version compare, zip reader, private-range check, vectors, writable-path check |
+| `src/db/` | Typed schema, dialect types, connection factory, plugins, migrator, `migrations/`, `insertSerial`: [[persistence-rules]] |
+| `src/storage/` | Generated storage keys, disk and memory drivers |
+| `src/modules/identity/` | Accounts, profiles, handles, emails, orgs, membership, settings |
+| `src/modules/auth/` | Passwords, OAuth identities, sessions, scoped API tokens, guards, demo account |
+| `src/modules/product/` | The catalogue and `jar.ts` with the upload checks |
+| `src/modules/fleet/` | Registered servers, inventory and desired-state payload |
+| `src/modules/audit/` | Two event tables, written from the route layer |
+| `src/modules/source/` | Mirroring an artifact from an external site |
+| `src/modules/news/` | News with Markdown bodies, written by `NEWS_AUTHORS` |
+| `src/modules/central/` | Plugin central data, one folder per plugin family, plus the `ask_global` brain, behind `SERVER_API_TOKEN` |
+| `test/` | Vitest suites and helpers |
+| `Dockerfile` | Container image: [[container-image]] |
+| `.env.example` | Template of every environment key |
+| `wiki/` | Human documentation |
 
-Setup notes: [`wiki/environments/setup.md`](../../../wiki/environments/setup.md).
+## Deliberately Absent
 
-## Layout
-
-| Path | What it is |
-|---|---|
-| `src/index.ts` | Loads config, listens, shuts down on SIGTERM. |
-| `src/app.ts` | Builds the app from its dependencies. Never listens. |
-| `src/config.ts` | The environment schema. The only reader of `process.env`. |
-| `src/errors.ts` | `ApiError` and one constructor per status. |
-| `src/http/` | Request context, error handler, one-file multipart, route params. |
-| `src/routes/` | `health.ts` (liveness and readiness) and `meta.ts` (`GET /api/v1/meta`). |
-| `src/lib/` | Logger, ULIDs, clock, version compare, zip reader, private-range check, vectors, writable-path check. |
-| `src/db/` | Typed schema, dialect types, connection factory, plugins, migrator, `migrations/`, `insertSerial`. |
-| `src/storage/` | Generated storage keys and the disk and memory drivers. |
-| `src/modules/identity/` | Accounts, profiles, handles, emails, orgs, membership, settings. |
-| `src/modules/auth/` | Passwords, OAuth identities, sessions, scoped API tokens, guards, demo account. |
-| `src/modules/product/` | The catalogue, and `jar.ts` with the upload checks. |
-| `src/modules/fleet/` | Registered servers, their inventory, and the desired-state payload. |
-| `src/modules/audit/` | Two event tables, written from the route layer. |
-| `src/modules/source/` | Mirroring an artifact from an external site. |
-| `src/modules/news/` | News with Markdown bodies, written by `NEWS_AUTHORS`. |
-| `src/modules/central/` | Plugin central data, one folder per plugin family, plus the `ask_global` brain, behind `SERVER_API_TOKEN`. |
-| `test/` | Vitest suites and helpers. |
-| `Dockerfile` | Three stages (build, deps, runtime) on `node:22-bookworm-slim`. |
-| `.env.example` | Copyable template of every environment key. |
-| `wiki/` | Human documentation, indexed by [`project-wiki-index.md`](../../index/project-wiki-index.md). |
-
-## Rules by topic
-
-Listed in [`../../index/agents-index.md`](../../index/agents-index.md).
-
-## Deliberately absent
-
-* Rate limiting, though the contract specifies the limits.
-* Artifact signing.
-* Redirect re-validation and a DNS-pinning fetch agent for external fetches.
-* An OAuth provider redirect. `linkIdentity` and `signInWithIdentity` exist and are tested.
-* A CORS layer. See [`../../memory/decisions/no-cors-layer.md`](../../memory/decisions/no-cors-layer.md).
-* A CI workflow. There is no `.github/` directory.
-* The disk storage driver is single-instance.
+- Rate limiting, though the contract specifies the limits.
+- Artifact signing.
+- Redirect re-validation and a DNS-pinning fetch agent for external fetches.
+- An OAuth provider redirect. `linkIdentity` and `signInWithIdentity` exist and are tested.
+- A CORS layer: [[0008-no-cors-layer]].
+- A CI workflow. There is no `.github/` directory.
+- The disk storage driver is single-instance.

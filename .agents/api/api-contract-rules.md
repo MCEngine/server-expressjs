@@ -1,36 +1,37 @@
 ---
-name: Repository Rules
-description: Cross-cutting rules for MCEngine/server-expressjs, covering the HTTP contract its two client repositories depend on, what verify means, and which docs move with a change.
+name: API Contract Rules
+description: The HTTP API is a contract for the clients of server-expressjs, and the docs that must change in the same commit as a route, schema, variable or guard.
+tags:
+  - agents/domain
+  - area/api
+related:
+  - "[[add-api-module]]"
+  - "[[add-central-plugin-family]]"
+  - "[[run-the-checks]]"
+source-paths:
+  - src/modules/
+  - src/routes/
+  - wiki/information/api-contract.md
+  - wiki/information/central-api.md
+updated: 2026-12-05
 ---
 
-# Repository Rules
+# API Contract Rules
 
-Orientation, layout and commands live in
-[`../wiki/context/repository-map.md`](../wiki/context/repository-map.md). Topic rules live in
-their own files, listed in [`../index/agents-index.md`](../index/agents-index.md).
+## Rules and Invariants
 
-## The API is a contract
+- `MCEngine/plugin-manager` (the Minecraft plugin) and `MCEngine/client-reactjs` (the web panel) are clients of the `/api/v1` HTTP API. ^contract-rule
+- The MCEngine-family Minecraft plugins call the central routes under `src/modules/central/` with `database.type: central`.
+- A change to a route, a payload or an error shape is a change those clients compile against. Update the contract page in the same commit, or a consumer breaks silently.
 
-* `MCEngine/plugin-manager` (the Minecraft plugin) and `MCEngine/client-reactjs` (the web
-  panel) are both clients of this service's HTTP API.
-* The MCEngine-family Minecraft plugins call the central routes under `src/modules/central/`
-  with `database.type: central`.
-* A change to a route, a payload, or an error shape is a change those repositories compile
-  against. Update the contract page in the same commit, or a consumer breaks silently.
-
-## Verify means `npm run check`
-
-`npm run check` runs `tsc --noEmit` and then the full Vitest suite. A task is verified only
-when both halves pass, not just the tests.
-
-## Docs that move with a change
+## Docs That Move With a Change
 
 | Change | Update in the same commit |
-|---|---|
+|--------|---------------------------|
 | A `/api/v1` route, payload or error shape | `wiki/information/api-contract.md` |
 | A central plugin route | `wiki/information/central-api.md` |
 | A table, column or constraint | `wiki/information/data-model.md` |
 | An environment variable | `src/config.ts`, `.env.example`, `wiki/environments/env.md` |
 | The Dockerfile or the volume layout | `wiki/environments/deployment.md` |
 | An upload or external-fetch guard | `wiki/security/artifact-upload.md` or `wiki/security/external-fetch.md` |
-| A file under `.agents/` or `wiki/` | the index that owns its scope |
+| A file under `.agents/` | `AGENTS.md` and the wikilinks to it: [[maintain-agent-docs]] |

@@ -1,13 +1,24 @@
 ---
 name: Persistence Rules
 description: Rules for the Kysely persistence layer in src/db of server-expressjs, covering schema constraints, migrations and the four SQL providers.
+tags:
+  - agents/domain
+  - area/database
+related:
+  - "[[add-migration]]"
+  - "[[0001-query-builder-over-orm]]"
+source-paths:
+  - src/db/
+updated: 2026-12-05
 ---
 
 # Persistence Rules
 
+Rules for the Kysely layer in `src/db/`. The table reference is `wiki/information/data-model.md`.
+
 The persistence layer is Kysely with hand-written migrations over SQLite, PostgreSQL, MySQL
 and MariaDB. Why not Prisma:
-[`../memory/decisions/query-builder-over-orm.md`](../memory/decisions/query-builder-over-orm.md).
+[[0001-query-builder-over-orm]].
 The table reference is `wiki/information/data-model.md`.
 
 ## Rules

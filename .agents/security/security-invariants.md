@@ -1,12 +1,23 @@
 ---
 name: Security Invariants
 description: The security rules server-expressjs must never relax, covering storage paths, secret hashing, sign-in, guards and jar inspection.
+tags:
+  - agents/domain
+  - area/security
+related:
+  - "[[domain-invariants]]"
+source-paths:
+  - src/lib/zip.ts
+  - src/lib/net.ts
+  - src/storage/index.ts
+  - src/modules/auth/middleware.ts
+  - src/modules/product/jar.ts
+updated: 2026-12-05
 ---
 
 # Security Invariants
 
-The threat models are `wiki/security/artifact-upload.md` and `wiki/security/external-fetch.md`.
-Their `Open` sections name what is not defended yet.
+Rules to keep. The threat models are `wiki/security/artifact-upload.md` and `wiki/security/external-fetch.md`; their Open sections name what is not defended yet.
 
 ## Paths and uploads
 
