@@ -1,9 +1,24 @@
 ---
 name: Application Structure
 description: How the Express app is composed in server-expressjs, covering createApp, configuration, module layering, errors and audit recording.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[repository-map]]"
+  - "[[security-invariants]]"
+source-paths:
+  - src/app.ts
+  - src/config.ts
+  - src/errors.ts
+  - src/http/
+  - src/lib/logger.ts
+updated: 2026-12-05
 ---
 
 # Application Structure
+
+Composition of the Express app: dependency injection through `createApp`, one environment reader, module layering, error rendering and audit recording.
 
 ## Composition
 

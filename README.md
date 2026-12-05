@@ -20,13 +20,13 @@ which version of which plugin it should be running.
 
 Nothing to run yet. This repository currently carries its agent instruction system and its
 documentation; the runtime is being added task by task, and
-[`.agents/wiki/context/repository-map.md`](.agents/wiki/context/repository-map.md) says
+[`.agents/architecture/repository-map.md`](.agents/architecture/repository-map.md) says
 exactly what exists right now.
 
 ## Documentation
 
 The full map is
-[`.agents/index/project-wiki-index.md`](.agents/index/project-wiki-index.md).
+[`wiki/`](wiki/).
 
 Start here:
 

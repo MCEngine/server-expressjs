@@ -4,7 +4,7 @@
 # one known directory at the repository root is anchored with a leading slash,
 # because an unanchored pattern matches at *every* depth -- `storage/` once
 # swallowed `src/storage/` and that module went uncommitted for weeks. See
-# .agents/memory/decisions/gitignore-anchoring.md.
+# .agents/decisions/0005-gitignore-anchoring.md.
 node_modules/
 npm-debug.log*
 .npm/
@@ -41,3 +41,6 @@ npm-debug.log*
 # --- [ OS ] ---
 .DS_Store
 Thumbs.db
+
+# --- [ Agent working plans ] ---
+.agents/plans/
