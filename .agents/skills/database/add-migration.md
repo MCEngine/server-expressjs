@@ -1,11 +1,22 @@
 ---
 name: Add a Database Migration
-description: Steps for adding a table, column or constraint through a new Kysely migration that runs on all four SQL providers.
+description: Adds a table, column or constraint through a new Kysely migration that runs on all four SQL providers. Use when the schema changes.
+tags:
+  - agents/skill
+  - area/database
+related:
+  - "[[persistence-rules]]"
+  - "[[testing-rules]]"
+updated: 2026-12-05
 ---
 
 # Add a Database Migration
 
-Rules this follows: [Persistence Rules](../../database/persistence.md).
+Outcome: A registered migration with typed schema and constraint tests.
+
+## When to Use
+
+- A table, column or constraint must be added.
 
 ## Steps
 
@@ -21,6 +32,14 @@ Rules this follows: [Persistence Rules](../../database/persistence.md).
    `Database` interface. Nothing generates this file.
 5. **Test it.** Add one case per schema rule to `test/db-constraints.test.ts`, and a
    `describe('{NNN}-{name}')` block in `test/migrator.test.ts` when the migration moves
-   existing rows. See [Testing Rules](../../rules/testing.md).
+   existing rows. See [[testing-rules|Testing Rules]].
 6. **Document it.** Update `wiki/information/data-model.md` in the same commit.
-7. **Verify.** Run `npm run check`.
+
+## Verification
+
+- `npm run check` passes ([[run-the-checks]]).
+
+## Related
+
+- [[persistence-rules]]
+- [[testing-rules]]

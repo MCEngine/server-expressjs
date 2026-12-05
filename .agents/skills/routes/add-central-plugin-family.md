@@ -1,18 +1,29 @@
 ---
 name: Add a Central Plugin Family
-description: Steps for adding central storage routes for an MCEngine-family plugin under src/modules/central behind SERVER_API_TOKEN.
+description: Adds central storage routes for an MCEngine-family plugin under src/modules/central behind SERVER_API_TOKEN. Use when another plugin needs central storage.
+tags:
+  - agents/skill
+  - area/api
+related:
+  - "[[app-structure]]"
+  - "[[add-migration]]"
+  - "[[api-contract-rules]]"
+updated: 2026-12-05
 ---
 
 # Add a Central Plugin Family
 
-Why the central routes sit at the plugins' own paths and mount only with a secret:
-[Application Structure](../../architecture/app-structure.md).
+Outcome: A plugin family served at the plugin's own paths, guarded by the shared secret.
+
+## When to Use
+
+- A plugin adds `database.type: central` support.
 
 ## Steps
 
 1. **Take the plugin's paths.** Read the plugin's central client to get the exact prefix and
    payloads it already calls. The paths are the plugin's, not this service's.
-2. **Add the tables.** Follow [Add a Database Migration](../database/add-migration.md),
+2. **Add the tables.** Follow [[add-migration|Add a Database Migration]],
    naming the migration `{NNN}-central-{plugin}` and prefixing the plugin's tables with its
    name.
 3. **Create the folder.** Add `src/modules/central/{plugin}/` with `repository.ts`
@@ -31,4 +42,13 @@ Why the central routes sit at the plugins' own paths and mount only with a secre
    `test/central-helpers.ts`, including a request without the secret.
 7. **Document it.** Add a section for the plugin to `wiki/information/central-api.md` and its
    tables to `wiki/information/data-model.md` in the same commit.
-8. **Verify.** Run `npm run check`.
+
+## Verification
+
+- `npm run check` passes ([[run-the-checks]]).
+
+## Related
+
+- [[app-structure]]
+- [[add-migration]]
+- [[api-contract-rules]]

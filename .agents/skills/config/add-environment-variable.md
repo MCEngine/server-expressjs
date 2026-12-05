@@ -1,12 +1,23 @@
 ---
 name: Add an Environment Variable
-description: Steps for adding a configuration key to the Zod schema in src/config.ts and passing it to the code that needs it.
+description: Adds a configuration key to the Zod schema in src/config.ts and passes it to the code that needs it. Use when a new setting is required.
+tags:
+  - agents/skill
+  - area/config
+related:
+  - "[[app-structure]]"
+  - "[[testing-rules]]"
+  - "[[api-contract-rules]]"
+updated: 2026-12-05
 ---
 
 # Add an Environment Variable
 
-Why `src/config.ts` is the only reader of `process.env`:
-[Application Structure](../../architecture/app-structure.md).
+Outcome: A validated environment key, documented and tested.
+
+## When to Use
+
+- A new runtime setting is needed.
 
 ## Steps
 
@@ -18,9 +29,18 @@ Why `src/config.ts` is the only reader of `process.env`:
    argument. Never read `process.env` anywhere else.
 3. **Writable paths.** A key that names a directory must be covered by the writability check
    and, when the image defaults it, sit under a declared `VOLUME`. See the guards in
-   [Testing Rules](../../rules/testing.md).
+   [[testing-rules|Testing Rules]].
 4. **Test it.** Add cases to `test/config.test.ts` through `loadConfig` with a literal
    environment, never by mutating `process.env`.
 5. **Document it.** Add it to `.env.example` and `wiki/environments/env.md` in the same
    commit, and to `wiki/environments/deployment.md` if the image sets it.
-6. **Verify.** Run `npm run check`.
+
+## Verification
+
+- `npm run check` passes ([[run-the-checks]]).
+
+## Related
+
+- [[app-structure]]
+- [[testing-rules]]
+- [[api-contract-rules]]

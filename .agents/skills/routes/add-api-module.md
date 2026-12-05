@@ -1,12 +1,23 @@
 ---
 name: Add an API Module
-description: Steps for adding a domain module under src/modules with its routes mounted under /api/v1.
+description: Adds a domain module under src/modules with its routes mounted under /api/v1. Use when a new API area is needed.
+tags:
+  - agents/skill
+  - area/api
+related:
+  - "[[app-structure]]"
+  - "[[api-contract-rules]]"
+  - "[[add-migration]]"
+updated: 2026-12-05
 ---
 
 # Add an API Module
 
-Layering, errors and audit rules: [Application Structure](../../architecture/app-structure.md).
-The API is a contract with two client repositories: [Repository Rules](../../rules/repository.md).
+Outcome: A new module with repository, service, routes, tests and a contract entry.
+
+## When to Use
+
+- A new `/api/v1` area is needed.
 
 ## Steps
 
@@ -22,7 +33,7 @@ The API is a contract with two client repositories: [Repository Rules](../../rul
    `src/modules/auth/middleware.ts` on each route that needs one; the actor is already
    attached for every `/api/v1` route.
 4. **Add the schema.** If the module owns tables, follow
-   [Add a Database Migration](../database/add-migration.md).
+   [[add-migration|Add a Database Migration]].
 5. **Wire it into the app.** Add an optional field to `AppServices` in `src/app.ts` and mount
    the router with `app.use('/api/v1', ...)` inside an `if (services.{name} !== undefined)`
    block, before `notFoundHandler`.
@@ -30,6 +41,15 @@ The API is a contract with two client repositories: [Repository Rules](../../rul
    `services` object passed to `createApp`.
 7. **Test it.** Add `test/{name}.test.ts`, building the app in-process (see
    `buildStack` in `test/auth-helpers.ts`) and driving it with Supertest. See
-   [Testing Rules](../../rules/testing.md).
+   [[testing-rules|Testing Rules]].
 8. **Document it.** Add the routes to `wiki/information/api-contract.md` in the same commit.
-9. **Verify.** Run `npm run check`.
+
+## Verification
+
+- `npm run check` passes ([[run-the-checks]]).
+
+## Related
+
+- [[app-structure]]
+- [[api-contract-rules]]
+- [[add-migration]]
