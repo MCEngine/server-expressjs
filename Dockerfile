@@ -10,7 +10,7 @@
 # `node-gyp rebuild` *by itself* for any package with a binding.gyp and no
 # install script of its own, which is what better-sqlite3 is; without the flag
 # the build dies looking for Python. See
-# .agents/memory/decisions/native-module-install.md.
+# .agents/decisions/0004-native-module-install.md.
 ARG NODE_VERSION=22-bookworm-slim
 
 # ---------------------------------------------------------------------------

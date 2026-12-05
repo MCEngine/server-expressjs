@@ -1,46 +1,76 @@
 ---
 name: Agent Entry File
-description: Summary of MCEngine/server-expressjs for agents, with its modules, boundaries and links to the detailed agent docs.
+description: Entry point for AI agents working in the server-expressjs repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
+tags:
+  - agents/entry
+updated: 2026-12-05
 ---
 
-# server-expressjs
+# Agent Entry File
 
-`MCEngine/server-expressjs`, published as `@mcengine/server-expressjs`, is the central
-Express server behind MCPluginManager. It holds accounts and organizations, the artifact
-catalogue that organizations publish plugin and mod jars to, the scoped tokens a Minecraft
-server downloads with, and the fleet control plane that tells each registered server which
-version of each plugin to run. It also serves central storage for the MCEngine-family
-Minecraft plugins.
+> [!info] Audience
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-## Modules
+`MCEngine/server-expressjs`, published as `@mcengine/server-expressjs`, is the central Express server behind MCPluginManager. It holds accounts and organizations, the artifact catalogue that organizations publish plugin and mod jars to, the scoped tokens a Minecraft server downloads with, and the fleet control plane. It also serves central storage for the MCEngine-family Minecraft plugins.
 
-* `src/modules/identity`, `auth`: accounts, organizations, sessions and tokens.
-* `src/modules/product`, `source`, `src/storage`: the jar catalogue and its storage.
-* `src/modules/fleet`: registered servers and their desired state.
-* `src/modules/audit`, `news`: event logs and news.
-* `src/modules/central`: plugin central data and the `ask_global` brain.
-* `src/db`: Kysely persistence over four SQL engines.
+## Tech Stack
 
-## Key boundaries
+- Node 22 or later, ES modules, Express 5, TypeScript 5.8 in strict mode, from `package.json`
+- Kysely over SQLite, PostgreSQL, MySQL and MariaDB; Zod for the environment schema
+- Vitest with Supertest; Docker image on `node:22-bookworm-slim`
 
-* The HTTP API is a contract for `MCEngine/plugin-manager` and `MCEngine/client-reactjs`.
-* `createApp()` never listens, and only `src/config.ts` reads the environment.
-* Only `src/db/` knows which SQL provider is running.
+## Repository Map
 
-## Where to read next
+| Path | Purpose |
+|------|---------|
+| `src/app.ts`, `src/index.ts`, `src/config.ts` | App factory, entry point, the only environment reader |
+| `src/modules/` | `identity`, `auth`, `product`, `source`, `fleet`, `audit`, `news`, `central` |
+| `src/db/` | Kysely schema, dialects, migrations |
+| `src/storage/` | Artifact storage drivers |
+| `test/` | Vitest suites and helpers |
+| `wiki/` | Human docs and changelogs (`wiki/logs/`) |
 
-| Need | File |
-|---|---|
-| Layout, stack, commands, version carrier | [`.agents/wiki/context/repository-map.md`](.agents/wiki/context/repository-map.md) |
-| Contract, verification, docs to update | [`.agents/rules/repository.md`](.agents/rules/repository.md) |
-| Tests and the guards in `npm run check` | [`.agents/rules/testing.md`](.agents/rules/testing.md) |
-| App composition and module layering | [`.agents/architecture/app-structure.md`](.agents/architecture/app-structure.md) |
-| Schema, migrations and providers | [`.agents/database/persistence.md`](.agents/database/persistence.md) |
-| Security invariants | [`.agents/security/security-invariants.md`](.agents/security/security-invariants.md) |
-| Domain invariants | [`.agents/domain/domain-invariants.md`](.agents/domain/domain-invariants.md) |
-| Step-by-step procedures for repeatable tasks | [`.agents/index/skills-index.md`](.agents/index/skills-index.md) |
-| Every index | [`.agents/index/root-index.md`](.agents/index/root-index.md) |
-| Prior work and decisions | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
+## Key Boundaries
 
-Branching, commits, pull requests and the plan workflow follow the owner's shared
-conventions and are not restated in this repository.
+- `createApp()` never listens, and only `src/config.ts` reads the environment: [Application Structure](.agents/architecture/app-structure.md).
+- Only `src/db/` knows which SQL provider runs: [Persistence Rules](.agents/database/persistence-rules.md).
+- The HTTP API is a contract for its clients: [API Contract Rules](.agents/api/api-contract-rules.md).
+- Never build a filesystem path from user input: [Security Invariants](.agents/security/security-invariants.md).
+
+## External Integrations
+
+- `MCEngine/plugin-manager` and `MCEngine/client-reactjs` call the `/api/v1` API: [API Contract Rules](.agents/api/api-contract-rules.md).
+- MCEngine-family plugins call the central routes under `src/modules/central/`, guarded by `SERVER_API_TOKEN`: [Repository Map](.agents/architecture/repository-map.md).
+
+## Documentation
+
+- [Repository Map](.agents/architecture/repository-map.md): layout, stack, absent features
+- [Application Structure](.agents/architecture/app-structure.md): composition, layering, errors
+- [API Contract Rules](.agents/api/api-contract-rules.md): contract and docs that move
+- [Persistence Rules](.agents/database/persistence-rules.md): schema, migrations, providers
+- [Security Invariants](.agents/security/security-invariants.md): rules never to relax
+- [Domain Invariants](.agents/domain/domain-invariants.md): account, org, catalogue facts
+- [Testing Rules](.agents/testing/testing-rules.md): suites and guards
+- [Container Image](.agents/docker/container-image.md): Dockerfile rules
+
+## Skills
+
+- [Run the Checks](.agents/skills/testing/run-the-checks.md): typecheck and test
+- [Add an API Module](.agents/skills/routes/add-api-module.md): new `/api/v1` module
+- [Add a Central Plugin Family](.agents/skills/routes/add-central-plugin-family.md): central routes for a plugin
+- [Add a Database Migration](.agents/skills/database/add-migration.md): schema change
+- [Add an Environment Variable](.agents/skills/config/add-environment-variable.md): new config key
+- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+
+## State and History
+
+- [Project Status](.agents/state/project-status.md): current state of the repository
+- [Open Work](.agents/state/open-work.md): in-progress and planned work
+- [Known Issues](.agents/state/known-issues.md): known bugs and limitations
+- [History Index](.agents/history/history-index.md): chronological record of changes
+- [Decisions Index](.agents/decisions/decisions-index.md): significant technical decisions
+
+## Working Rules
+
+- Before starting a task, read Project Status and Open Work.
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).

@@ -57,5 +57,5 @@ them back byte-for-byte to a caller holding a valid token.
 
 Pre-release at `0.0.0`. At the time of writing the repository carries the agent instruction
 system and this documentation; the runtime, the schema and the routes are being added task
-by task. `.agents/wiki/context/repository-map.md` is the page that says what exists right
+by task. `.agents/architecture/repository-map.md` is the page that says what exists right
 now, and it is updated by each task as that task makes something true.
