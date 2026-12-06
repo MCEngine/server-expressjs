@@ -1,14 +1,8 @@
 import type { Kysely, Transaction } from 'kysely';
 import type { Database } from '../../../db/schema.js';
 
-/**
- * An account as MCMultiverse and MCRealm key it: `player` with the player's
- * UUID, `clan`, `guild`, or any type another plugin defines, and its UUID.
- */
-export interface AccountKey {
-  accountType: string;
-  accountUuid: string;
-}
+export type { AccountKey } from '../accountParams.js';
+import type { AccountKey } from '../accountParams.js';
 
 /** An account with the page limits its property row holds. */
 export interface AccountView {
