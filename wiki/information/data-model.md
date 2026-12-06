@@ -530,7 +530,8 @@ deleted. `universe_world_access` holds a world's access rules: `id`, `world_id` 
 `rule` (`require`, `allow` or `deny`), `membership_type` for `require`, `account_type` and
 `account_uuid` for `allow` and `deny`, and `created_at`. `universe_account_membership` holds one
 membership type per account (primary key and cascade to `universe_accounts`) with an optional
-`expires_at`; past it the membership counts as none.
+`expires_at`; past it the membership counts as none. `mcrealm_realm_property.status` and
+`mcrealm_realm_access` do the same for realms: realms are closed, never deleted.
 ### The central brain
 
 | Table | Key | Notes |

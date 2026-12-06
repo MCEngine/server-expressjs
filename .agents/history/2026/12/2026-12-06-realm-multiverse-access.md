@@ -100,3 +100,10 @@ The record and the open work item. Nothing else changes.
   `MembershipLookup`), with `GET|PUT|DELETE /accounts/:type/:uuid/membership` on both prefixes.
 - The world access check now reads it; `NO_MEMBERSHIP` is gone.
 - Task 3 also gained a test fix: the 010 round trip rolls back later migrations first.
+
+### Task 5 — feat/realm-access
+
+- Migration `014-realm-access`: `mcrealm_realm_property.status` and `mcrealm_realm_access`.
+- `DELETE /realms/:id` and the `has_worlds` refusal are gone; `POST /realms/:id/open|close`,
+  realm rules and `GET /realms/:id/access/:type/:uuid` reuse the access module and the
+  membership repository.

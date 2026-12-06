@@ -16,11 +16,16 @@ export interface Realm {
   realm_type: string;
   realm_name: string;
   display_name: string;
+  /** `open` or `closed`. */
+  status: string;
   account_type: string | null;
   account_uuid: string | null;
   created_at: string;
   updated_at: string;
 }
+
+/** A closed realm refuses access and keeps every row it owns. */
+export type RealmStatus = 'open' | 'closed';
 
 export interface NewRealm {
   id: string;
@@ -37,7 +42,7 @@ export interface RealmEdit {
 }
 
 /** Why a realm write was refused. */
-export type RealmRefusal = 'type_not_found' | 'name_taken' | 'id_taken' | 'not_found' | 'has_worlds' | 'world_not_found';
+export type RealmRefusal = 'type_not_found' | 'name_taken' | 'id_taken' | 'not_found' | 'world_not_found';
 
 export type RealmResult<T> = { ok: true; value: T } | { ok: false; reason: RealmRefusal };
 
@@ -49,8 +54,8 @@ export interface CentralRealmRepository {
   realm(id: string): Promise<Realm | undefined>;
   createRealm(realm: NewRealm, at: string): Promise<RealmResult<Realm>>;
   editRealm(id: string, edit: RealmEdit, at: string): Promise<RealmResult<Realm>>;
-  /** Deletes a realm that no longer holds a world, and every page stored in it. */
-  deleteRealm(id: string): Promise<RealmResult<true>>;
+  /** Opens or closes a realm; undefined when it does not exist. Realms are never deleted. */
+  setRealmStatus(id: string, status: RealmStatus, at: string): Promise<Realm | undefined>;
   /** Puts a world in a realm, moving it out of any other. */
   assignWorld(realmId: string, worldId: string, at: string): Promise<RealmResult<true>>;
   unassignWorld(realmId: string, worldId: string): Promise<boolean>;
@@ -69,6 +74,7 @@ function realmQuery(db: Db) {
       't.system_code as realm_type',
       'p.realm_name',
       'p.display_name',
+      'p.status',
       'r.account_type',
       'r.account_uuid',
       'r.created_at',
@@ -152,16 +158,10 @@ export function createCentralRealmRepository(db: Kysely<Database>): CentralRealm
         return { ok: true, value: (await realmQuery(trx).where('r.id', '=', id).executeTakeFirst())! };
       }),
 
-    deleteRealm: (id) =>
-      db.transaction().execute(async (trx): Promise<RealmResult<true>> => {
-        if ((await trx.selectFrom('mcrealm_realms').select('id').where('id', '=', id).executeTakeFirst()) === undefined) {
-          return { ok: false, reason: 'not_found' };
-        }
-        const world = await trx.selectFrom('mcrealm_realm_world').select('world_id').where('realm_id', '=', id).executeTakeFirst();
-        if (world !== undefined) return { ok: false, reason: 'has_worlds' };
-        await trx.deleteFrom('mcrealm_realms').where('id', '=', id).execute();
-        return { ok: true, value: true };
-      }),
+    setRealmStatus: async (id, status, at) => {
+      await db.updateTable('mcrealm_realm_property').set({ status, updated_at: at }).where('realm_id', '=', id).execute();
+      return realmQuery(db).where('r.id', '=', id).executeTakeFirst();
+    },
 
     assignWorld: (realmId, worldId, at) =>
       db.transaction().execute(async (trx): Promise<RealmResult<true>> => {

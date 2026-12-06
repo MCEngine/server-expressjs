@@ -312,9 +312,14 @@ MCRealm only:
 | `PUT` | `/realm-types/:code` | `{display_name}` | `{realm_type}`, created or renamed |
 | `GET` | `/realms` | | `{realms}` by name, each with its type's `realm_type` code |
 | `POST` | `/realms` | `{id?, realm_type, realm_name, display_name, account_type?, account_uuid?}` | `201 {realm}`; `404 realm_type_not_found`; `409 realm_name_taken` or `realm_exists` |
-| `GET` / `PATCH` / `DELETE` | `/realms/:realmId` | `PATCH`: `{realm_name?, display_name?}` | `{realm}`; `DELETE` is `204`, `409 realm_has_worlds` while a world is in it |
+| `GET` / `PATCH` | `/realms/:realmId` | `PATCH`: `{realm_name?, display_name?}` | `{realm}` with `status` (`open` or `closed`). A realm is never deleted |
+| `POST` | `/realms/:realmId/open`, `/realms/:realmId/close` | | `{realm}`; `404 realm_not_found`. Closing keeps every page |
+| `GET` / `PUT` / `POST` / `DELETE` | `/realms/:realmId/access/rules` | as for worlds | `{rules}` |
+| `GET` | `/realms/:realmId/access/:accountType/:accountUuid` | | `{access}`, decided as for worlds against the realm's status and rules |
 | `PUT` / `DELETE` | `/realms/:realmId/worlds/:worldId` | | `204`; a world sits in one realm, so `PUT` moves it |
 | `GET` | `/worlds/:worldId/realm` | | `{realm}`; `404 world_not_in_realm` |
+
+MCRealm checks a realm's access and then the world's: each check answers for its own subject.
 
 ## The central brain — `/api/mcagents/ask_global`
 

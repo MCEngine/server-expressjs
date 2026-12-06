@@ -10,7 +10,8 @@ import {
   createUniverseRouter,
   mountPageRoutes,
 } from '../universe/index.js';
-import type { RealmRefusal } from './repository.js';
+import { mountAccessRoutes } from '../access/index.js';
+import type { RealmRefusal, RealmStatus } from './repository.js';
 import type { CentralRealmServices } from './services.js';
 
 const systemCode = z.string().regex(/^[a-z][a-z0-9_]{0,49}$/, 'Not a system code.');
@@ -48,8 +49,6 @@ function refused(reason: RealmRefusal): Error {
       return errors.conflict('realm_exists', 'A realm with this id already exists.');
     case 'not_found':
       return errors.notFound('realm_not_found', 'No such realm.');
-    case 'has_worlds':
-      return errors.conflict('realm_has_worlds', 'Move or remove the realm\'s worlds first.');
     case 'world_not_found':
       return errors.notFound('world_not_found', 'No such world.');
   }
@@ -100,10 +99,23 @@ export function createCentralRealmRouter(services: CentralRealmServices, clock: 
     res.json({ realm: result.value });
   });
 
-  router.delete('/realms/:realmId', async (req, res) => {
-    const result = await realms.deleteRealm(uuidParam(req, 'realmId'));
-    if (!result.ok) throw refused(result.reason);
-    res.status(204).end();
+  for (const [action, status] of [['open', 'open'], ['close', 'closed']] as const satisfies readonly [string, RealmStatus][]) {
+    router.post(`/realms/:realmId/${action}`, async (req, res) => {
+      const realm = await realms.setRealmStatus(uuidParam(req, 'realmId'), status, now());
+      if (realm === undefined) throw refused('not_found');
+      res.json({ realm });
+    });
+  }
+
+  mountAccessRoutes(router, '/realms/:realmId', {
+    store: services.realmRules,
+    membership: services.worldAccess.memberships,
+    clock,
+    subjectOf: async (req) => {
+      const realm = await realms.realm(uuidParam(req, 'realmId'));
+      if (realm === undefined) throw refused('not_found');
+      return { id: realm.id, open: realm.status === 'open' };
+    },
   });
 
   router.put('/realms/:realmId/worlds/:worldId', async (req, res) => {

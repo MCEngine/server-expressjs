@@ -8,6 +8,7 @@ import {
   type UniverseRepository,
   type WorldAccess,
 } from '../universe/index.js';
+import { createAccessRuleStore, type AccessRuleStore } from '../access/index.js';
 import { createCentralRealmRepository, type CentralRealmRepository } from './repository.js';
 
 /** MCRealm's central storage: the shared tables, its realms, and its pages kept per realm. */
@@ -16,6 +17,7 @@ export interface CentralRealmServices {
   readonly realms: CentralRealmRepository;
   readonly pages: PageStore;
   readonly worldAccess: WorldAccess;
+  readonly realmRules: AccessRuleStore;
 }
 
 export function createCentralRealmServices(db: Kysely<Database>): CentralRealmServices {
@@ -28,5 +30,6 @@ export function createCentralRealmServices(db: Kysely<Database>): CentralRealmSe
       equipment: 'mcrealm_account_equipment',
     }),
     worldAccess: createWorldAccess(db),
+    realmRules: createAccessRuleStore(db, { table: 'mcrealm_realm_access', subjectColumn: 'realm_id' }),
   };
 }
