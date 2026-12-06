@@ -10,7 +10,7 @@ updated: 2026-12-06
 
 ## In Progress
 
-- [ ] Realm and multiverse access: API keys, open and close, access rules, membership, instances, world bundles, release 0.8.0. evidence: [[2026-12-06-realm-multiverse-access]]
+- None.
 
 ## Planned
 
