@@ -14,6 +14,7 @@ import { createAuditRouter, nullAuditService, type AuditService } from './module
 import { createSourceRouter, type SourceService } from './modules/source/index.js';
 import type { Storage } from './storage/index.js';
 import { mountCentral, type CentralServices } from './modules/central/index.js';
+import { keepRawBody } from './http/rawBody.js';
 
 /**
  * The domain services the app mounts routes for.
@@ -77,8 +78,9 @@ export function createApp({ config, logger, probes = [], services = {} }: AppOpt
   // The exception: MCMultiverse and MCRealm save every inventory and ender
   // chest page of a player in one request when the player leaves. Parsed here
   // first, so the general parser below sees a body already read and skips it.
-  app.use(['/api/mcmultiverse', '/api/mcrealm'], express.json({ limit: '8mb' }));
-  app.use(express.json({ limit: '1mb' }));
+  // The raw bytes are kept because a signed central request signs them.
+  app.use(['/api/mcmultiverse', '/api/mcrealm'], express.json({ limit: '8mb', verify: keepRawBody }));
+  app.use(express.json({ limit: '1mb', verify: keepRawBody }));
 
   app.use(createHealthRouter(probes));
 

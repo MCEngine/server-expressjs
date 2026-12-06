@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildCentral, SECRET, type CentralStack } from './central-helpers.js';
 import { parseScopes, grants } from '../src/modules/central/keys/scopes.js';
 import { createWindowLimiter } from '../src/modules/central/rateLimit.js';
-import { hashApiKey } from '../src/modules/central/keys/keyFormat.js';
+import { parseKey, publicKeyOf } from '../src/modules/central/keys/keyMaterial.js';
+import { createReplayGuard } from '../src/modules/central/keys/replayGuard.js';
+import { parseSignatureHeader } from '../src/modules/central/keys/signature.js';
+import { signedHeader } from './central-signing.js';
 
 const PLAYER = '11111111-2222-3333-4444-555555555555';
 
@@ -35,6 +38,32 @@ describe('the window limiter', () => {
   });
 });
 
+describe('the replay guard', () => {
+  it('admits a fresh nonce once and refuses stale or future timestamps', () => {
+    const at = { value: new Date('2026-01-01T00:00:00.000Z') };
+    const guard = createReplayGuard(60_000, { now: () => at.value });
+    const now = at.value.getTime();
+    expect(guard.admit('k', 'nonce-aaaaaaaaaaaaaa', now)).toBe(true);
+    expect(guard.admit('k', 'nonce-aaaaaaaaaaaaaa', now)).toBe(false);
+    expect(guard.admit('other', 'nonce-aaaaaaaaaaaaaa', now)).toBe(true);
+    expect(guard.admit('k', 'nonce-bbbbbbbbbbbbbb', now - 61_000)).toBe(false);
+    expect(guard.admit('k', 'nonce-cccccccccccccc', now + 61_000)).toBe(false);
+  });
+});
+
+describe('signature headers', () => {
+  it('reads a well formed header and refuses anything else', () => {
+    expect(parseSignatureHeader('MCC-MLDSA65 key=abc,ts=1700000000000,nonce=AAAAAAAAAAAAAAAAAAAAAA,sig=AQID')).toMatchObject({
+      keyId: 'abc',
+      timestamp: 1700000000000,
+      nonce: 'AAAAAAAAAAAAAAAAAAAAAA',
+    });
+    expect(parseSignatureHeader('Bearer x')).toBeUndefined();
+    expect(parseSignatureHeader('MCC-MLDSA65 key=abc,ts=1,nonce=short,sig=AQID')).toBeUndefined();
+    expect(parseSignatureHeader('MCC-MLDSA65 key=abc,ts=1700000000000,sig=AQID')).toBeUndefined();
+  });
+});
+
 describe('central API keys', () => {
   let s: CentralStack;
 
@@ -42,7 +71,10 @@ describe('central API keys', () => {
     await s.destroy();
   });
 
-  const call = (key: string, path: string) => request(s.app).get(path).set('Authorization', `Bearer ${key}`);
+  const call = (key: string, method: 'get' | 'put', path: string, body = '') => {
+    const test = request(s.app)[method](path).set('Authorization', signedHeader(key, method, path, body, s.at.value));
+    return body === '' ? test : test.set('Content-Type', 'application/json').send(body);
+  };
 
   it('accepts the master key on every family', async () => {
     s = await buildCentral();
@@ -50,38 +82,64 @@ describe('central API keys', () => {
     await s.get('/api/mcmultiverse/worlds').expect(200);
   });
 
-  it('opens only the families an issued key is scoped to', async () => {
-    s = await buildCentral();
-    const issued = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
-    expect(issued.key).toMatch(/^mcc_/);
-    await call(issued.key, '/api/mcrealm/worlds').expect(200);
-    const denied = await call(issued.key, '/api/mcmultiverse/worlds').expect(403);
-    expect(denied.body.error.code).toBe('scope_denied');
-  });
-
-  it('stores only the hash and refuses a duplicate name', async () => {
+  it('issues a key whose seed derives the stored public key, and stores no secret', async () => {
     s = await buildCentral();
     const issued = (await s.central.keys.issue('lobby-1', ['*']))!;
+    const parts = parseKey(issued.key)!;
+    expect(parts.id).toBe(issued.record.id);
     const row = await s.db.db.selectFrom('central_api_keys').selectAll().executeTakeFirstOrThrow();
-    expect(row.key_hash).toBe(hashApiKey(issued.key));
-    expect(JSON.stringify(row)).not.toContain(issued.key);
+    expect(row.public_key).toBe(Buffer.from(publicKeyOf(parts.seed)).toString('base64'));
+    expect(JSON.stringify(row)).not.toContain(issued.key.split('.')[1]);
     expect(await s.central.keys.issue('lobby-1', ['*'])).toBeUndefined();
   });
 
-  it('refuses a revoked key, an unknown key and a missing header', async () => {
+  it('opens only the families a signed key is scoped to', async () => {
     s = await buildCentral();
-    const issued = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
+    const { key } = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
+    await call(key, 'get', '/api/mcrealm/worlds').expect(200);
+    const denied = await call(key, 'get', '/api/mcmultiverse/worlds').expect(403);
+    expect(denied.body.error.code).toBe('scope_denied');
+  });
+
+  it('verifies the signature over the body', async () => {
+    s = await buildCentral();
+    const { key } = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
+    const path = '/api/mcrealm/worlds/cccccccc-3333-0000-0000-000000000003';
+    const body = JSON.stringify({ world_name: 'arena' });
+    await call(key, 'put', path, body).expect(200);
+    const tampered = request(s.app)
+      .put(path)
+      .set('Authorization', signedHeader(key, 'put', path, body, s.at.value))
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ world_name: 'stolen' }));
+    await tampered.expect(401);
+  });
+
+  it('refuses a replayed, stale, revoked, unknown or missing credential', async () => {
+    s = await buildCentral();
+    const { key } = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
+    const header = signedHeader(key, 'get', '/api/mcrealm/worlds', '', s.at.value);
+    await request(s.app).get('/api/mcrealm/worlds').set('Authorization', header).expect(200);
+    await request(s.app).get('/api/mcrealm/worlds').set('Authorization', header).expect(401);
+
+    const stale = signedHeader(key, 'get', '/api/mcrealm/worlds', '', new Date(s.at.value.getTime() - 120_000));
+    await request(s.app).get('/api/mcrealm/worlds').set('Authorization', stale).expect(401);
+
+    const other = (await s.central.keys.issue('lobby-2', ['mcrealm']))!.key;
+    const forged = signedHeader(other, 'get', '/api/mcrealm/worlds', '', s.at.value).replace(parseKey(other)!.id, parseKey(key)!.id);
+    await request(s.app).get('/api/mcrealm/worlds').set('Authorization', forged).expect(401);
+
     expect(await s.central.keys.revoke('lobby-1')).toBe(true);
     expect(await s.central.keys.revoke('lobby-1')).toBe(false);
-    await call(issued.key, '/api/mcrealm/worlds').expect(401);
-    await call('mcc_not-a-key', '/api/mcrealm/worlds').expect(401);
+    await call(key, 'get', '/api/mcrealm/worlds').expect(401);
+    await request(s.app).get('/api/mcrealm/worlds').set('Authorization', 'Bearer wrong-key-of-length').expect(401);
     await request(s.app).get('/api/mcrealm/worlds').expect(401);
   });
 
   it('records when a key was last used', async () => {
     s = await buildCentral();
-    const issued = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
-    await call(issued.key, '/api/mcrealm/worlds').expect(200);
+    const { key } = (await s.central.keys.issue('lobby-1', ['mcrealm']))!;
+    await call(key, 'get', '/api/mcrealm/worlds').expect(200);
     const [listed] = await s.central.keys.list();
     expect(listed!.last_used_at).toBe('2026-01-01T00:00:00.000Z');
   });

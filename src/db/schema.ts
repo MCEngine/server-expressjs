@@ -655,12 +655,12 @@ export interface McrealmEquipmentTable extends UniverseEquipmentTable {
   realm_id: string;
 }
 
-/** A scoped key for the central plugin routes; only its SHA-256 is kept. */
+/** A scoped ML-DSA-65 key for the central plugin routes; only the public key is kept. */
 export interface CentralApiKeysTable {
   id: string;
   name: string;
-  key_prefix: string;
-  key_hash: string;
+  /** Base64 of the raw 1952 byte ML-DSA-65 public key. */
+  public_key: string;
   scopes: string;
   created_at: Timestamp;
   last_used_at: Timestamp | null;

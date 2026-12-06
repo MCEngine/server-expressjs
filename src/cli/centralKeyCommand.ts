@@ -37,7 +37,7 @@ export function parseCentralKeyArgs(args: readonly string[]): CentralKeyCommand 
 }
 
 const describe = (k: ApiKeyRecord): string =>
-  `${k.name}\t${k.key_prefix}...\t${k.scopes.join(',')}\t${k.revoked_at === null ? 'active' : `revoked ${k.revoked_at}`}\tlast used ${k.last_used_at ?? 'never'}`;
+  `${k.name}\t${k.id}\t${k.scopes.join(',')}\t${k.revoked_at === null ? 'active' : `revoked ${k.revoked_at}`}\tlast used ${k.last_used_at ?? 'never'}`;
 
 /** Runs a command and returns the lines to print. */
 export async function runCentralKeyCommand(command: CentralKeyCommand, keys: ApiKeyService): Promise<string[]> {

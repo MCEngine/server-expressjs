@@ -8,6 +8,7 @@ import {
   createApiKeyRepository,
   createApiKeyService,
   createCentralAuthenticator,
+  createReplayGuard,
   type ApiKeyService,
   type CentralScope,
 } from './keys/index.js';
@@ -123,7 +124,7 @@ export interface CentralGuardSettings {
  * meant for anything else and a key scoped to one family opens no other.
  */
 export function mountCentral(app: Express, central: CentralServices, settings: CentralGuardSettings): void {
-  const auth = createCentralAuthenticator(settings.masterKey, central.keys);
+  const auth = createCentralAuthenticator(settings.masterKey, central.keys, createReplayGuard(60_000, central.clock));
   const limit = rateLimitCentral(createWindowLimiter(settings.ratePerMinute, 60_000, central.clock));
   const guard = (scope: CentralScope) => [requireCentralKey(auth, scope), limit];
   app.use('/v1', guard('identity'), createCentralIdentityRouter(central.identity, central.clock));

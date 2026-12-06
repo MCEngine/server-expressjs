@@ -23,6 +23,7 @@
     "check": "npm run typecheck && npm run test"
   },
   "dependencies": {
+    "@noble/post-quantum": "0.7.1",
     "better-sqlite3": "^13.0.3",
     "busboy": "^1.6.0",
     "express": "^5.1.0",
