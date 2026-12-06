@@ -17,8 +17,8 @@ export interface PresentedRequest {
   method: string;
   /** The path and query exactly as received. */
   path: string;
-  /** The raw body bytes, empty when there is none. */
-  body: Uint8Array;
+  /** Lower-case hex SHA-256 of the body the request carries. */
+  bodySha256: string;
 }
 
 /** Turns a request's credential into a caller, or nothing. */
@@ -51,7 +51,7 @@ export function createCentralAuthenticator(masterKey: string, keys: ApiKeyServic
     if (claim === undefined) return undefined;
     const key = await keys.active(claim.keyId);
     if (key === undefined) return undefined;
-    const message = canonicalMessage({ method: req.method, path: req.path, timestamp: claim.timestamp, nonce: claim.nonce, body: req.body });
+    const message = canonicalMessage({ method: req.method, path: req.path, timestamp: claim.timestamp, nonce: claim.nonce, bodySha256: req.bodySha256 });
     if (!verifySignature(key.public_key, message, claim.signature)) return undefined;
     // After the signature, so an unsigned request cannot burn another caller's nonce.
     if (!replay.admit(key.id, claim.nonce, claim.timestamp)) return undefined;
