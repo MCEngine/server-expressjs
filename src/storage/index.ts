@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile, readFile, stat } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import type { Readable } from 'node:stream';
 import { ulid } from '../lib/ids.js';
@@ -18,8 +20,17 @@ export interface StoredObject {
  * single-instance answer, and an object store is the multi-instance one — but
  * nothing above this layer should have to know which it is talking to.
  */
+/** Thrown by `putStream` when the source passes its byte limit; nothing is kept. */
+export class StorageLimitError extends Error {
+  constructor(readonly maxBytes: number) {
+    super(`The object is larger than ${maxBytes} bytes.`);
+  }
+}
+
 export interface Storage {
   put(bytes: Buffer): Promise<StoredObject>;
+  /** Stores a stream without holding it in memory, refusing it past `maxBytes`. */
+  putStream(source: Readable, maxBytes: number): Promise<StoredObject>;
   open(key: string): Promise<Readable>;
   size(key: string): Promise<number>;
   delete(key: string): Promise<void>;
@@ -36,6 +47,24 @@ export interface Storage {
 export function generateStorageKey(): string {
   const id = ulid();
   return `${id.slice(0, 2)}/${id.slice(2, 4)}/${id}`;
+}
+
+/** Counts and hashes the bytes passing through, failing once they pass `maxBytes`. */
+function meter(maxBytes: number) {
+  const hash = createHash('sha256');
+  let size = 0;
+  const transform = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      size += chunk.length;
+      if (size > maxBytes) {
+        done(new StorageLimitError(maxBytes));
+        return;
+      }
+      hash.update(chunk);
+      done(null, chunk);
+    },
+  });
+  return { transform, result: () => ({ sizeBytes: size, sha256: hash.digest('hex') }) };
 }
 
 const KEY_PATTERN = /^[0-9A-HJKMNP-TV-Z]{2}\/[0-9A-HJKMNP-TV-Z]{2}\/[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -75,6 +104,20 @@ export function createDiskStorage(rootDir: string): Storage {
       };
     },
 
+    async putStream(source, maxBytes) {
+      const key = generateStorageKey();
+      const target = pathFor(key);
+      await mkdir(dirname(target), { recursive: true });
+      const counted = meter(maxBytes);
+      try {
+        await pipeline(source, counted.transform, createWriteStream(target, { flags: 'wx' }));
+      } catch (error) {
+        await rm(target, { force: true });
+        throw error;
+      }
+      return { key, ...counted.result() };
+    },
+
     async open(key) {
       return createReadStream(pathFor(key));
     },
@@ -103,6 +146,16 @@ export function createMemoryStorage(): Storage & { readonly objects: Map<string,
         sizeBytes: bytes.length,
         sha256: createHash('sha256').update(bytes).digest('hex'),
       };
+    },
+    async putStream(source, maxBytes) {
+      const counted = meter(maxBytes);
+      const chunks: Buffer[] = [];
+      await pipeline(source, counted.transform, async (stream: AsyncIterable<Buffer>) => {
+        for await (const chunk of stream) chunks.push(chunk);
+      });
+      const key = generateStorageKey();
+      objects.set(key, Buffer.concat(chunks));
+      return { key, ...counted.result() };
     },
     async open(key) {
       const bytes = objects.get(key);
