@@ -107,3 +107,12 @@ The record and the open work item. Nothing else changes.
 - `DELETE /realms/:id` and the `has_worlds` refusal are gone; `POST /realms/:id/open|close`,
   realm rules and `GET /realms/:id/access/:type/:uuid` reuse the access module and the
   membership repository.
+
+### Task 6 — feat/instance-registry
+
+- Migration `015-realm-instances`: `mcrealm_instances`, `mcrealm_world_leases`,
+  `mcrealm_transfer_tickets`.
+- `src/modules/central/mcrealm/instances/`: pure `liveness.ts` (30 second heartbeat, placement),
+  `registry.ts`, `leases.ts`, `tickets.ts` and `routes.ts`, mounted on `/api/mcrealm`.
+- The plugin renews its leases with its heartbeat; task 7 lets the lease holder upload the
+  world folder.

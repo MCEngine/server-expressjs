@@ -16,6 +16,7 @@ import { migration011CentralApiKeys } from './migrations/011-central-api-keys.js
 import { migration012WorldAccess } from './migrations/012-world-access.js';
 import { migration013AccountMembership } from './migrations/013-account-membership.js';
 import { migration014RealmAccess } from './migrations/014-realm-access.js';
+import { migration015RealmInstances } from './migrations/015-realm-instances.js';
 
 /**
  * The migrations, in order, as a literal list.
@@ -41,6 +42,7 @@ export function migrations(types: DialectTypes): Record<string, Migration> {
     '012-world-access': migration012WorldAccess(types),
     '013-account-membership': migration013AccountMembership(types),
     '014-realm-access': migration014RealmAccess(types),
+    '015-realm-instances': migration015RealmInstances(types),
   };
 }
 

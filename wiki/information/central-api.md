@@ -321,6 +321,27 @@ MCRealm only:
 
 MCRealm checks a realm's access and then the world's: each check answers for its own subject.
 
+### Many instances (MCRealm only)
+
+One network can run MCRealm on many game server instances, on one machine or many. Each world
+is loaded by at most one instance at a time; a player whose world is loaded elsewhere is sent
+there with the 1.21 transfer packet and a single use ticket in a cookie, not through a proxy.
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| `GET` | `/instances` | | `{instances}` by name, each with `loaded_worlds` and `alive` (a heartbeat within 30 seconds) |
+| `PUT` | `/instances/:serverId` | `{name, host, port, max_worlds}`: the address players are transferred to | `{instance}`; also counts as a heartbeat |
+| `POST` | `/instances/:serverId/heartbeat` | | `{heartbeat_at}`; `404 instance_not_found` |
+| `DELETE` | `/instances/:serverId` | | `{deregistered}`; releases the instance's leases and tickets |
+| `POST` | `/worlds/:worldId/lease` | `{server_id, ttl_seconds?}` (5 to 600, default 30) | `{lease}`, taken or renewed; `409 lease_held` with `holder` (`server_id`, `host`, `port`), `409 instance_full`, `404 instance_not_found` or `world_not_found` |
+| `DELETE` | `/worlds/:worldId/lease` | `{server_id}` | `{released}`; only the holder releases |
+| `GET` | `/worlds/:worldId/placement` | | `{placement}`: `{state: "loaded", server_id, host, port, expires_at}`, or `{state: "unloaded", suggested}` with the alive instance with room and the fewest worlds, or null |
+| `POST` | `/transfers` | `{account_type, account_uuid, world_id, target_server_id}` | `201 {transfer: {ticket, expires_at}}`, valid 30 seconds |
+| `POST` | `/transfers/consume` | `{ticket, server_id}` | `{transfer: {account_type, account_uuid, world_id}}` once, on the target instance; `404 ticket_invalid` otherwise |
+
+A lease passes to another instance only when it expired or its holder stopped beating, so an
+instance renews its leases with its heartbeat. Tickets are kept by their SHA-256.
+
 ## The central brain — `/api/mcagents/ask_global`
 
 MCAgents' `ask_global` tool hands a question to an agent that runs **here**, separate from the

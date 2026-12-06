@@ -700,6 +700,37 @@ export interface CentralApiKeysTable {
   revoked_at: Timestamp | null;
 }
 
+/** One MCRealm game server instance and the address players are transferred to. */
+export interface McrealmInstancesTable {
+  server_id: string;
+  name: string;
+  host: string;
+  port: number;
+  max_worlds: number;
+  heartbeat_at: Timestamp;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
+/** Which instance has a world loaded, until `expires_at` unless renewed. */
+export interface McrealmWorldLeasesTable {
+  world_id: string;
+  server_id: string;
+  acquired_at: Timestamp;
+  expires_at: Timestamp;
+}
+
+/** A single use transfer ticket, kept by its SHA-256. */
+export interface McrealmTransferTicketsTable {
+  ticket_hash: string;
+  account_type: string;
+  account_uuid: string;
+  world_id: string;
+  target_server_id: string;
+  expires_at: Timestamp;
+  created_at: Timestamp;
+}
+
 export interface Database {
   accounts: AccountsTable;
   account_profiles: AccountProfilesTable;
@@ -776,6 +807,9 @@ export interface Database {
   universe_world_access: UniverseWorldAccessTable;
   universe_account_membership: UniverseAccountMembershipTable;
   mcrealm_realm_access: McrealmRealmAccessTable;
+  mcrealm_instances: McrealmInstancesTable;
+  mcrealm_world_leases: McrealmWorldLeasesTable;
+  mcrealm_transfer_tickets: McrealmTransferTicketsTable;
 }
 
 export type Account = Selectable<AccountsTable>;

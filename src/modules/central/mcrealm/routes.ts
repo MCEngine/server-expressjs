@@ -11,6 +11,7 @@ import {
   mountPageRoutes,
 } from '../universe/index.js';
 import { mountAccessRoutes } from '../access/index.js';
+import { mountInstanceRoutes } from './instances/index.js';
 import type { RealmRefusal, RealmStatus } from './repository.js';
 import type { CentralRealmServices } from './services.js';
 
@@ -136,6 +137,8 @@ export function createCentralRealmRouter(services: CentralRealmServices, clock: 
     if (realm === undefined) throw errors.notFound('world_not_in_realm', 'This world is in no realm.');
     res.json({ realm });
   });
+
+  mountInstanceRoutes(router, services.instances, clock);
 
   const realmScope = async (req: Request) => {
     const realmId = uuidParam(req, 'realmId');
