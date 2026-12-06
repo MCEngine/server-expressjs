@@ -24,6 +24,8 @@ Rules to keep. The threat models are `wiki/security/artifact-upload.md` and `wik
 * **Never build a filesystem path from user input.** Uploaded filenames are stored as data.
   The path a file is written to is an opaque key from `generateStorageKey()` in
   `src/storage/index.ts`. This is the whole path-traversal defence and it has no exceptions.
+* **MCRealm world bundles (`src/modules/central/mcrealm/bundles/`) are stored as given and
+  never unpacked**, streamed through `Storage.putStream` with a byte cap.
 * **`src/lib/zip.ts` never decompresses, and must not start.** Every fact the upload path
   needs is in the central directory. Extracting to learn a size is how a zip bomb wins.
 * **The nine ordered upload checks live in `src/modules/product/jar.ts`.**
