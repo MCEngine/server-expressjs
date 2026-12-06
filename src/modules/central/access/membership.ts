@@ -5,5 +5,3 @@ export interface MembershipLookup {
   activeType(account: RuleAccount, at: Date): Promise<string | null>;
 }
 
-/** A lookup for a deployment that keeps no memberships: nobody holds a type. */
-export const NO_MEMBERSHIP: MembershipLookup = { activeType: () => Promise.resolve(null) };

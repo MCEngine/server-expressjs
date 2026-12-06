@@ -11,3 +11,4 @@ export { createPageStore, type PageScope, type PageStore, type PageTables } from
 export { accountParam, accountTypeSchema } from '../accountParams.js';
 export { createUniverseRouter, mountPageRoutes, type WorldAccess } from './routes.js';
 export { createWorldAccess } from './worldAccess.js';
+export { createMembershipRepository, type Membership, type MembershipRepository } from './membership.js';

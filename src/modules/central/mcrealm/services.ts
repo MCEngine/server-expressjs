@@ -8,7 +8,6 @@ import {
   type UniverseRepository,
   type WorldAccess,
 } from '../universe/index.js';
-import { NO_MEMBERSHIP } from '../access/index.js';
 import { createCentralRealmRepository, type CentralRealmRepository } from './repository.js';
 
 /** MCRealm's central storage: the shared tables, its realms, and its pages kept per realm. */
@@ -28,6 +27,6 @@ export function createCentralRealmServices(db: Kysely<Database>): CentralRealmSe
       enderchest: 'mcrealm_account_enderchest',
       equipment: 'mcrealm_account_equipment',
     }),
-    worldAccess: createWorldAccess(db, NO_MEMBERSHIP),
+    worldAccess: createWorldAccess(db),
   };
 }
