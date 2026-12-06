@@ -532,6 +532,13 @@ deleted. `universe_world_access` holds a world's access rules: `id`, `world_id` 
 membership type per account (primary key and cascade to `universe_accounts`) with an optional
 `expires_at`; past it the membership counts as none. `mcrealm_realm_property.status` and
 `mcrealm_realm_access` do the same for realms: realms are closed, never deleted.
+
+`mcrealm_instances` (primary key `server_id`) holds each MCRealm instance's `name`, transfer
+`host` and `port`, `max_worlds` and `heartbeat_at`. `mcrealm_world_leases` (primary key
+`world_id`, so one holder per world; cascades from the world and the instance) holds
+`server_id`, `acquired_at` and `expires_at`. `mcrealm_transfer_tickets` (primary key
+`ticket_hash`, the SHA-256 of the ticket) holds the account, `world_id`, `target_server_id` and
+`expires_at`; a consumed or expired ticket is deleted.
 ### The central brain
 
 | Table | Key | Notes |
