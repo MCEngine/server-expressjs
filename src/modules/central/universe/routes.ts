@@ -7,13 +7,15 @@ import { iso, type Clock } from '../../../lib/clock.js';
 import { strictObject, uuidParam, uuidSchema } from '../http.js';
 import { accountParam, accountTypeSchema } from '../accountParams.js';
 import type { PageKind, PageScope, PageStore } from './pages.js';
-import { mountAccessRoutes, type AccessRuleStore, type MembershipLookup } from '../access/index.js';
+import { mountAccessRoutes, type AccessRuleStore } from '../access/index.js';
+import type { MembershipRepository } from './membership.js';
+import { mountMembershipRoutes } from './membershipRoutes.js';
 import type { BlockPosition, UniverseRepository, WorldStatus } from './repository.js';
 
 /** What the world access routes read: the world rules and who holds which membership. */
 export interface WorldAccess {
   rules: AccessRuleStore;
-  membership: MembershipLookup;
+  memberships: MembershipRepository;
 }
 
 /** Base64 item contents as the plugins write them; empty is never valid. */
@@ -152,9 +154,11 @@ export function createUniverseRouter(repo: UniverseRepository, clock: Clock, acc
     });
   }
 
+  mountMembershipRoutes(router, access.memberships, clock);
+
   mountAccessRoutes(router, '/worlds/:worldId', {
     store: access.rules,
-    membership: access.membership,
+    membership: access.memberships,
     clock,
     subjectOf: async (req) => {
       const world = await repo.world(uuidParam(req, 'worldId'));

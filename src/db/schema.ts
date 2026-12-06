@@ -674,6 +674,14 @@ export interface UniverseWorldAccessTable extends AccessRuleColumns {
   world_id: string;
 }
 
+/** An account's membership type; past `expires_at` it counts as none. */
+export interface UniverseAccountMembershipTable extends UniverseAccountKey {
+  membership_type: string;
+  expires_at: Timestamp | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
 /** A scoped ML-DSA-65 key for the central plugin routes; only the public key is kept. */
 export interface CentralApiKeysTable {
   id: string;
@@ -760,6 +768,7 @@ export interface Database {
   mcrealm_account_enderchest: McrealmPageTable;
   central_api_keys: CentralApiKeysTable;
   universe_world_access: UniverseWorldAccessTable;
+  universe_account_membership: UniverseAccountMembershipTable;
 }
 
 export type Account = Selectable<AccountsTable>;

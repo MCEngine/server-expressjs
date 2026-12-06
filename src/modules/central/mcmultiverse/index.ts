@@ -12,7 +12,6 @@ import {
   type UniverseRepository,
   type WorldAccess,
 } from '../universe/index.js';
-import { NO_MEMBERSHIP } from '../access/index.js';
 
 /** MCMultiverse's central storage: the shared tables plus its own pages. */
 export interface CentralMultiverseServices {
@@ -29,7 +28,7 @@ export function createCentralMultiverseServices(db: Kysely<Database>): CentralMu
       enderchest: 'mcmultiverse_account_enderchest',
       equipment: 'mcmultiverse_account_equipment',
     }),
-    worldAccess: createWorldAccess(db, NO_MEMBERSHIP),
+    worldAccess: createWorldAccess(db),
   };
 }
 
