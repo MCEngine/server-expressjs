@@ -54,7 +54,7 @@ describe('central MCIdentity routes', () => {
 
     it('treats an empty secret as none, which is what a placeholder config sends', async () => {
       await s.destroy();
-      s = await buildCentral({ SERVER_API_TOKEN: '' });
+      s = await buildCentral({ MCCENTRAL_SERVER_API_KEY: '' });
       expect((await request(s.app).get('/v1/professions').set('Authorization', 'Bearer ')).status).toBe(404);
     });
   });

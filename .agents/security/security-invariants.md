@@ -36,6 +36,10 @@ Rules to keep. The threat models are `wiki/security/artifact-upload.md` and `wik
 * API tokens and refresh tokens are stored as SHA-256 digests, with a separate non-secret
   prefix for lookup and display.
 * A token is returned by exactly one route, once, at creation.
+* Central API keys (`src/modules/central/keys/`) are ML-DSA-65 key pairs: only the public key
+  is stored, `npm run central-key -- create` prints the seed once, and every request is signed
+  with a timestamp and a nonce that `replayGuard.ts` refuses to see twice. Verify the
+  signature before admitting the nonce, so an unsigned request cannot burn one.
 
 ## Sign-in
 
@@ -51,3 +55,9 @@ Rules to keep. The threat models are `wiki/security/artifact-upload.md` and `wik
 A person's session satisfies any scope. An API token satisfies only what it was granted, and
 is refused where a person is required, so a leaked CI credential cannot mint itself a wider
 one.
+
+`requireCentralKey` in `src/modules/central/guard.ts` guards the central plugin routes. The
+master key (`MCCENTRAL_SERVER_API_KEY`, bearer) opens every family; an issued key's signature
+opens only its scopes.
+Central bodies are built with `strictObject` from `src/modules/central/http.ts`, so unknown
+fields are refused; keep new central schemas on it.

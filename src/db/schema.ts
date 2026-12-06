@@ -655,6 +655,18 @@ export interface McrealmEquipmentTable extends UniverseEquipmentTable {
   realm_id: string;
 }
 
+/** A scoped ML-DSA-65 key for the central plugin routes; only the public key is kept. */
+export interface CentralApiKeysTable {
+  id: string;
+  name: string;
+  /** Base64 of the raw 1952 byte ML-DSA-65 public key. */
+  public_key: string;
+  scopes: string;
+  created_at: Timestamp;
+  last_used_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+}
+
 export interface Database {
   accounts: AccountsTable;
   account_profiles: AccountProfilesTable;
@@ -727,6 +739,7 @@ export interface Database {
   mcrealm_account_inventory: McrealmPageTable;
   mcrealm_account_equipment: McrealmEquipmentTable;
   mcrealm_account_enderchest: McrealmPageTable;
+  central_api_keys: CentralApiKeysTable;
 }
 
 export type Account = Selectable<AccountsTable>;

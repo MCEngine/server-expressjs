@@ -9,7 +9,7 @@ database:
   type: "central"
 central_server:
   url: "https://api.server.com"   # this service, no trailing slash
-  token: ""                       # this service's SERVER_API_TOKEN
+  token: ""                       # this service's MCCENTRAL_SERVER_API_KEY
   timeout_seconds: 120
 ```
 
@@ -18,13 +18,59 @@ credential and its own paths. Nothing here touches an account, a product or a fl
 
 ## Turning it on
 
-Set `SERVER_API_TOKEN` (at least 16 characters) — see [Environment Variables](../environments/env.md).
+Set `MCCENTRAL_SERVER_API_KEY` (at least 16 characters) — see [Environment Variables](../environments/env.md).
 **Unset, none of these routes exist**: they answer `404 route_not_found` like any unknown path,
 because a network's economy and inventories are not something to serve without a credential.
 
-Every request carries `Authorization: Bearer <SERVER_API_TOKEN>`. A missing or wrong token is
-`401 invalid_server_token`. The comparison is constant-time. `GET /health` stays
-unauthenticated, and the plugins call it on start to check the server is reachable.
+Every request carries one of two credentials in `Authorization`:
+
+- `Bearer <MCCENTRAL_SERVER_API_KEY>`, the master key, opens every route family. Every plugin
+  that predates issued keys sends this. The comparison is constant-time.
+- `MCC-MLDSA65 key=<id>,ts=<unix ms>,nonce=<base64url>,sig=<base64url>`, a post-quantum
+  signature made with an issued key, opens that key's scopes.
+
+A missing, wrong, revoked, replayed or stale credential is `401 invalid_server_token`.
+`GET /health` stays unauthenticated, and the plugins call it on start to check the server is
+reachable.
+
+### Issued keys are post-quantum
+
+An issued key is an ML-DSA-65 key pair (FIPS 204, the NIST post-quantum signature standard).
+The operator stores one string, `mcc_<id>.<seed>`, where the seed is the 32 random bytes the
+whole key pair is derived from. This server keeps only the public key, so neither its database
+nor a captured request holds anything that can sign.
+
+```sh
+npm run central-key -- create lobby-1 mcrealm,mcmultiverse   # prints the key once
+npm run central-key -- list
+npm run central-key -- revoke lobby-1
+```
+
+For each request the game server signs these lines, joined by `\n`, with ML-DSA-65 (pure mode,
+empty context):
+
+```
+MCC-MLDSA65-v1
+<METHOD, upper case>
+<path and query exactly as sent, for example /api/mcrealm/worlds>
+<ts, milliseconds since the epoch>
+<nonce, 16 to 64 base64url characters, new for every request>
+<SHA-256 of the raw body bytes, lower-case hex; of zero bytes when there is no body>
+```
+
+The server refuses a timestamp more than 60 seconds from its own clock and a nonce it has
+already seen for that key, so a captured request cannot be sent again. A proxy in front of this
+server must not rewrite the path, or the signature no longer matches.
+
+A key is scoped to route families: `identity` (`/v1`), `economy`, `mcagents`, `mcmembership`,
+`mcagents-chat`, `mcpackage`, `mclog`, `mcstory`, `mcmultiverse`, `mcrealm`, or `*` for every
+family. A key used outside its scopes gets `403 scope_denied`.
+
+### Limits and bodies
+
+Each caller may send `MCCENTRAL_RATE_LIMIT_PER_MINUTE` requests a minute across every family;
+past it the answer is `429 rate_limited` with `Retry-After`. Bodies on `/api/mcmultiverse` and
+`/api/mcrealm` are strict: a field the route does not name is `400 validation_failed`.
 
 ## Paths are the plugins', not this service's
 

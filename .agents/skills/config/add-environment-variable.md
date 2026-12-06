@@ -23,7 +23,7 @@ Outcome: A validated environment key, documented and tested.
 
 1. **Declare it.** Add the key to the `schema` object in `src/config.ts` with its type,
    bounds and default, and a doc comment saying what it does. A key that is optional when
-   blank follows the `SERVER_API_TOKEN` pattern.
+   blank follows the `MCCENTRAL_SERVER_API_KEY` pattern.
 2. **Pass it in.** Read it from the `Config` object in `src/index.ts` (when building a
    service) or in `createApp` in `src/app.ts` (when mounting a router), and hand it on as an
    argument. Never read `process.env` anywhere else.

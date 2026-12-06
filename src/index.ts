@@ -77,8 +77,8 @@ const central = createCentralServices(database.db, systemClock, {
   },
 });
 
-if (config.SERVER_API_TOKEN === undefined) {
-  logger.info('central plugin routes are off: SERVER_API_TOKEN is not set');
+if (config.MCCENTRAL_SERVER_API_KEY === undefined) {
+  logger.info('central plugin routes are off: MCCENTRAL_SERVER_API_KEY is not set');
 }
 
 const app = createApp({

@@ -50,7 +50,7 @@ updated: 2026-12-05
 | `src/modules/audit/` | Two event tables, written from the route layer |
 | `src/modules/source/` | Mirroring an artifact from an external site |
 | `src/modules/news/` | News with Markdown bodies, written by `NEWS_AUTHORS` |
-| `src/modules/central/` | Plugin central data, one folder per plugin family, plus the `ask_global` brain, behind `SERVER_API_TOKEN` |
+| `src/modules/central/` | Plugin central data, one folder per plugin family, plus the `ask_global` brain, behind `MCCENTRAL_SERVER_API_KEY` |
 | `test/` | Vitest suites and helpers |
 | `Dockerfile` | Container image: [[container-image]] |
 | `.env.example` | Template of every environment key |

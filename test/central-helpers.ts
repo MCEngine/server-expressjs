@@ -29,7 +29,7 @@ export interface CentralStack {
  * the secret out, and `options` lets a suite give the brain a fake AI API.
  */
 export async function buildCentral(
-  overrides: Partial<NodeJS.ProcessEnv> = { SERVER_API_TOKEN: SECRET },
+  overrides: Partial<NodeJS.ProcessEnv> = { MCCENTRAL_SERVER_API_KEY: SECRET },
   options: CentralOptions = {},
 ): Promise<CentralStack> {
   const db = await freshDatabase();

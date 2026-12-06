@@ -1,27 +1,30 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { errors } from '../../errors.js';
+import { rawBodyOf } from '../../http/rawBody.js';
+import { grants, type CentralAuthenticator, type CentralCaller, type CentralScope } from './keys/index.js';
+
+/** Where the guard leaves the caller for the middleware after it. */
+export const CALLER_LOCAL = 'centralCaller';
 
 /**
- * Admits a request whose bearer token is the deployment's `SERVER_API_TOKEN`.
- *
- * This is the only credential on the central plugin routes: a game server is
- * not a person and holds no session, and every plugin on a network carries
- * the same secret in its `central_server.token`. Both sides are hashed before
- * the comparison so the comparison is constant-time whatever the lengths are,
- * which `timingSafeEqual` alone refuses to be.
+ * Admits a request that carries the master key, or an issued key's signature
+ * with `scope` among its scopes. A game server is not a person and holds no session, so
+ * this is the only credential on the central plugin routes.
  */
-export function requireServerToken(secret: string): RequestHandler {
-  const expected = digest(secret);
-  return (req, _res, next) => {
-    const header = req.get('authorization') ?? '';
-    const match = /^Bearer\s+(.+)$/i.exec(header);
-    if (match === null || !timingSafeEqual(digest(match[1]!.trim()), expected)) {
-      next(errors.unauthorized('invalid_server_token', 'A valid central server token is required.'));
-      return;
-    }
-    next();
+export function requireCentralKey(auth: CentralAuthenticator, scope: CentralScope): RequestHandler {
+  return (req, res, next) => {
+    auth
+      .authenticate({ authorization: req.get('authorization'), method: req.method, path: req.originalUrl, body: rawBodyOf(req) })
+      .then((caller: CentralCaller | undefined) => {
+        if (caller === undefined) {
+          next(errors.unauthorized('invalid_server_token', 'A valid central server key is required.'));
+        } else if (!grants(caller.scopes, scope)) {
+          next(errors.forbidden('scope_denied', `This key is not scoped to ${scope}.`, { scope }));
+        } else {
+          res.locals[CALLER_LOCAL] = caller;
+          next();
+        }
+      })
+      .catch(next);
   };
 }
-
-const digest = (value: string): Buffer => createHash('sha256').update(value).digest();

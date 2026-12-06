@@ -97,7 +97,7 @@ describe('the central brain', () => {
   it('always ends in an answer: the last round offers no tools', async () => {
     const loop = { toolCalls: [{ id: 'x', name: 'web_search', arguments: '{"query":"q"}' }] };
     const fake = fakeLlm([loop, { content: 'w' }, { content: 'Done anyway.' }]);
-    s = await buildCentral({ SERVER_API_TOKEN: SECRET }, { llm: fake.llm, brain: { maxSteps: 2 } });
+    s = await buildCentral({ MCCENTRAL_SERVER_API_KEY: SECRET }, { llm: fake.llm, brain: { maxSteps: 2 } });
 
     const res = await ask({ question: 'q', token: 'sk' });
     expect(res.body).toMatchObject({ answer: 'Done anyway.', steps: 2 });

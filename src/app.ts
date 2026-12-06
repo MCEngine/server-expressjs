@@ -14,6 +14,7 @@ import { createAuditRouter, nullAuditService, type AuditService } from './module
 import { createSourceRouter, type SourceService } from './modules/source/index.js';
 import type { Storage } from './storage/index.js';
 import { mountCentral, type CentralServices } from './modules/central/index.js';
+import { keepRawBody } from './http/rawBody.js';
 
 /**
  * The domain services the app mounts routes for.
@@ -36,7 +37,7 @@ export interface AppServices {
   readonly sources?: SourceService;
   readonly news?: NewsService;
   /**
-   * The plugins' central data. Mounted only when `SERVER_API_TOKEN` is set too:
+   * The plugins' central data. Mounted only when `MCCENTRAL_SERVER_API_KEY` is set too:
    * without a secret those routes would have no credential at all.
    */
   readonly central?: CentralServices;
@@ -77,8 +78,9 @@ export function createApp({ config, logger, probes = [], services = {} }: AppOpt
   // The exception: MCMultiverse and MCRealm save every inventory and ender
   // chest page of a player in one request when the player leaves. Parsed here
   // first, so the general parser below sees a body already read and skips it.
-  app.use(['/api/mcmultiverse', '/api/mcrealm'], express.json({ limit: '8mb' }));
-  app.use(express.json({ limit: '1mb' }));
+  // The raw bytes are kept because a signed central request signs them.
+  app.use(['/api/mcmultiverse', '/api/mcrealm'], express.json({ limit: '8mb', verify: keepRawBody }));
+  app.use(express.json({ limit: '1mb', verify: keepRawBody }));
 
   app.use(createHealthRouter(probes));
 
@@ -131,8 +133,11 @@ export function createApp({ config, logger, probes = [], services = {} }: AppOpt
     app.use('/api/v1', createSourceRouter(services.sources, services.storage));
   }
 
-  if (services.central !== undefined && config.SERVER_API_TOKEN !== undefined) {
-    mountCentral(app, services.central, config.SERVER_API_TOKEN);
+  if (services.central !== undefined && config.MCCENTRAL_SERVER_API_KEY !== undefined) {
+    mountCentral(app, services.central, {
+      masterKey: config.MCCENTRAL_SERVER_API_KEY,
+      ratePerMinute: config.MCCENTRAL_RATE_LIMIT_PER_MINUTE,
+    });
   }
 
   app.use(notFoundHandler);

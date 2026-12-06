@@ -16,7 +16,7 @@ updated: 2026-12-05
 - Accounts, organizations, sessions and scoped tokens: complete, see [[domain-invariants]] and [[security-invariants]]
 - Product catalogue with jar inspection, versions addressed by path: complete, see [[0002-version-addressed-by-path]]
 - Fleet control plane, audit trails, external source resolver, news: complete, see [[repository-map]]
-- Central plugin routes behind `SERVER_API_TOKEN` (MCIdentity family, economy family, MCAgents, MCMembership, MCAgents chat, MCPackage, MCLog, MCStory, MCMultiverse, MCRealm) and the `ask_global` brain: complete, see `wiki/information/central-api.md`
+- Central plugin routes behind `MCCENTRAL_SERVER_API_KEY` (MCIdentity family, economy family, MCAgents, MCMembership, MCAgents chat, MCPackage, MCLog, MCStory, MCMultiverse, MCRealm) and the `ask_global` brain: complete, see `wiki/information/central-api.md`
 - Optional demo account: complete, see [[0007-demo-account]]
 - Container image: complete, see [[container-image]]
 
