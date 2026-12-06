@@ -69,7 +69,7 @@ describe('MCRealm central routes', () => {
     await s.get(`${pagesOf('dddddddd-0000-0000-0000-000000000000')}/inventory/1`).expect(404);
   });
 
-  it('puts a world in one realm and refuses to delete a realm that still has worlds', async () => {
+  it('puts a world in one realm and never deletes a realm', async () => {
     await s.post(`${base}/realms`, { id: REALM_A, realm_type: 'global', realm_name: 'a', display_name: 'A' }).expect(201);
     await s.post(`${base}/realms`, { id: REALM_B, realm_type: 'global', realm_name: 'b', display_name: 'B' }).expect(201);
     await s.put(`${base}/worlds/${WORLD}`, { world_name: 'world' }).expect(200);
@@ -78,11 +78,10 @@ describe('MCRealm central routes', () => {
     await s.put(`${base}/realms/${REALM_B}/worlds/${WORLD}`).expect(204);
     expect((await s.get(`${base}/worlds/${WORLD}/realm`).expect(200)).body.realm.id).toBe(REALM_B);
 
-    await s.del(`${base}/realms/${REALM_B}`).expect(409);
+    await s.del(`${base}/realms/${REALM_B}`).expect(404);
     await s.del(`${base}/realms/${REALM_B}/worlds/${WORLD}`).expect(204);
     await s.put(`${pagesOf(REALM_B)}/inventory/1`, { contents: 'Yg==' }).expect(200);
-    await s.del(`${base}/realms/${REALM_B}`).expect(204);
-    await s.get(`${base}/realms/${REALM_B}`).expect(404);
+    await s.get(`${base}/realms/${REALM_B}`).expect(200);
     await s.put(`${base}/realms/${REALM_A}/worlds/eeeeeeee-0000-0000-0000-000000000000`).expect(404);
   });
 
@@ -90,5 +89,25 @@ describe('MCRealm central routes', () => {
     await s.put(`${base}/accounts/player/${PLAYER}`).expect(201);
     await s.post(`${base}/accounts/player/${PLAYER}/session`, { server_id: REALM_A }).expect(200);
     await s.post(`${base}/accounts/player/${PLAYER}/session`, { server_id: REALM_B }).expect(409);
+  });
+
+  it('opens and closes a realm and checks access by status, rules and membership', async () => {
+    await s.post(`${base}/realms`, { id: REALM_A, realm_type: 'global', realm_name: 'a', display_name: 'A' }).expect(201);
+    const access = `${base}/realms/${REALM_A}/access/player/${PLAYER}`;
+    expect((await s.get(`${base}/realms/${REALM_A}`).expect(200)).body.realm.status).toBe('open');
+    expect((await s.get(access).expect(200)).body.access).toEqual({ allowed: true, via: 'open' });
+
+    await s.put(`${base}/realms/${REALM_A}/access/rules`, { rules: [{ rule: 'require', membership_type: 'premium' }] }).expect(200);
+    expect((await s.get(access).expect(200)).body.access.reason).toBe('membership_required');
+    await s.put(`${base}/accounts/player/${PLAYER}/membership`, { membership_type: 'premium' }).expect(200);
+    expect((await s.get(access).expect(200)).body.access).toEqual({ allowed: true, via: 'membership' });
+
+    expect((await s.post(`${base}/realms/${REALM_A}/close`).expect(200)).body.realm.status).toBe('closed');
+    expect((await s.get(access).expect(200)).body.access).toMatchObject({ allowed: false, reason: 'closed' });
+    await s.put(`${pagesOf(REALM_A)}/inventory/1`, { contents: 'Yg==' }).expect(200);
+    await s.post(`${base}/realms/${REALM_A}/open`).expect(200);
+    expect((await s.get(access).expect(200)).body.access.allowed).toBe(true);
+    await s.post(`${base}/realms/${REALM_B}/close`).expect(404);
+    await s.get(`${base}/realms/${REALM_B}/access/rules`).expect(404);
   });
 });
