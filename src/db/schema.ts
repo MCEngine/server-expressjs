@@ -587,6 +587,8 @@ export interface UniverseWorldPropertyTable {
   world_id: string;
   world_name: string;
   environment: string;
+  /** `open` or `closed`; a closed world refuses access and keeps its data. */
+  status: ColumnType<string, string | undefined, string>;
   created_at: Timestamp;
   updated_at: Timestamp;
 }
@@ -653,6 +655,23 @@ export interface McrealmPageTable extends UniversePageTable {
 
 export interface McrealmEquipmentTable extends UniverseEquipmentTable {
   realm_id: string;
+}
+
+/**
+ * One access rule: `require` names a membership type, `allow` and `deny` name
+ * an account. The subject column is the world or the realm the rule guards.
+ */
+export interface AccessRuleColumns {
+  id: string;
+  rule: string;
+  membership_type: string | null;
+  account_type: string | null;
+  account_uuid: string | null;
+  created_at: Timestamp;
+}
+
+export interface UniverseWorldAccessTable extends AccessRuleColumns {
+  world_id: string;
 }
 
 /** A scoped ML-DSA-65 key for the central plugin routes; only the public key is kept. */
@@ -740,6 +759,7 @@ export interface Database {
   mcrealm_account_equipment: McrealmEquipmentTable;
   mcrealm_account_enderchest: McrealmPageTable;
   central_api_keys: CentralApiKeysTable;
+  universe_world_access: UniverseWorldAccessTable;
 }
 
 export type Account = Selectable<AccountsTable>;
