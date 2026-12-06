@@ -82,3 +82,14 @@ The record and the open work item. Nothing else changes.
 - `npm run central-key -- create|list|revoke` in `src/cli/`.
 - Universe and mcrealm bodies are strict through `strictObject`.
 - Next tasks build their new schemas on `strictObject` and are reached through the same guard.
+
+### Task 3 — feat/world-access
+
+- Migration `012-world-access`: `universe_world_property.status` and `universe_world_access`.
+- `src/modules/central/access/` holds the rules shared by worlds and realms: the pure
+  `decideAccess`, a table generic rule store, a `MembershipLookup` interface (`NO_MEMBERSHIP`
+  until task 4) and `mountAccessRoutes`.
+- `DELETE /worlds/:id` is gone; `POST /worlds/:id/open|close` and the world access routes serve
+  both prefixes. The account key moved to `src/modules/central/accountParams.ts` and MCRealm's
+  services to `mcrealm/services.ts` to keep imports one way.
+- Task 4 swaps `NO_MEMBERSHIP` for the membership table; task 5 reuses the rule store for realms.
