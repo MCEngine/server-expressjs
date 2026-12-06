@@ -36,7 +36,7 @@ export interface AppServices {
   readonly sources?: SourceService;
   readonly news?: NewsService;
   /**
-   * The plugins' central data. Mounted only when `SERVER_API_TOKEN` is set too:
+   * The plugins' central data. Mounted only when `MCCENTRAL_SERVER_API_KEY` is set too:
    * without a secret those routes would have no credential at all.
    */
   readonly central?: CentralServices;
@@ -131,8 +131,8 @@ export function createApp({ config, logger, probes = [], services = {} }: AppOpt
     app.use('/api/v1', createSourceRouter(services.sources, services.storage));
   }
 
-  if (services.central !== undefined && config.SERVER_API_TOKEN !== undefined) {
-    mountCentral(app, services.central, config.SERVER_API_TOKEN);
+  if (services.central !== undefined && config.MCCENTRAL_SERVER_API_KEY !== undefined) {
+    mountCentral(app, services.central, config.MCCENTRAL_SERVER_API_KEY);
   }
 
   app.use(notFoundHandler);

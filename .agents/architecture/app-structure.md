@@ -27,7 +27,7 @@ Composition of the Express app: dependency injection through `createApp`, one en
   singleton cannot be tested against a failing dependency.
 * **`src/config.ts` is the only reader of `process.env`.** It is a Zod schema validated once
   at startup, so a missing key is a boot failure rather than a request-time surprise.
-* **The central plugin routes mount only when `SERVER_API_TOKEN` is set.** They live in
+* **The central plugin routes mount only when `MCCENTRAL_SERVER_API_KEY` is set.** They live in
   `src/modules/central/`, one folder per plugin family, at the paths the plugins already
   call, not under `/api/v1`.
 

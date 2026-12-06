@@ -86,7 +86,10 @@ const schema = z.object({
   DEMO_ACCOUNT_PASSWORD: z.string().min(12).default('demo-password-1234'),
 
   /**
-   * The shared secret every plugin's `central_server.token` carries.
+   * The master key of the central plugin routes, which every plugin's
+   * `central_server.token` (or `central.MCCENTRAL_SERVER_API_KEY`) may carry.
+   * Game servers on the same machine read the same variable name, so one value
+   * set once serves both sides. Scoped keys are issued with `npm run central-key`.
    *
    * **Unset by default, which turns the central plugin routes off.** They hold
    * a whole network's player data -- economies, identities, inventories -- so a
@@ -95,7 +98,7 @@ const schema = z.object({
    * `token: ""` placeholder sends. Sixteen characters at least: it is the only
    * credential on those routes.
    */
-  SERVER_API_TOKEN: z
+  MCCENTRAL_SERVER_API_KEY: z
     .string()
     .optional()
     .transform((value) => (value === undefined || value.trim() === '' ? undefined : value.trim()))

@@ -40,7 +40,7 @@ updated: 2026-12-05
 ## External Integrations
 
 - `MCEngine/plugin-manager` and `MCEngine/client-reactjs` call the `/api/v1` API: [API Contract Rules](.agents/api/api-contract-rules.md).
-- MCEngine-family plugins call the central routes under `src/modules/central/`, guarded by `SERVER_API_TOKEN`: [Repository Map](.agents/architecture/repository-map.md).
+- MCEngine-family plugins call the central routes under `src/modules/central/`, guarded by `MCCENTRAL_SERVER_API_KEY`: [Repository Map](.agents/architecture/repository-map.md).
 
 ## Documentation
 

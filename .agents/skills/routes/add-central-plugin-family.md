@@ -1,6 +1,6 @@
 ---
 name: Add a Central Plugin Family
-description: Adds central storage routes for an MCEngine-family plugin under src/modules/central behind SERVER_API_TOKEN. Use when another plugin needs central storage.
+description: Adds central storage routes for an MCEngine-family plugin under src/modules/central behind MCCENTRAL_SERVER_API_KEY. Use when another plugin needs central storage.
 tags:
   - agents/skill
   - area/api

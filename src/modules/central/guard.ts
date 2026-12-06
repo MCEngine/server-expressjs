@@ -3,7 +3,7 @@ import type { RequestHandler } from 'express';
 import { errors } from '../../errors.js';
 
 /**
- * Admits a request whose bearer token is the deployment's `SERVER_API_TOKEN`.
+ * Admits a request whose bearer token is the deployment's `MCCENTRAL_SERVER_API_KEY`.
  *
  * This is the only credential on the central plugin routes: a game server is
  * not a person and holds no session, and every plugin on a network carries

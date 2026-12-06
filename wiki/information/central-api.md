@@ -9,7 +9,7 @@ database:
   type: "central"
 central_server:
   url: "https://api.server.com"   # this service, no trailing slash
-  token: ""                       # this service's SERVER_API_TOKEN
+  token: ""                       # this service's MCCENTRAL_SERVER_API_KEY
   timeout_seconds: 120
 ```
 
@@ -18,11 +18,11 @@ credential and its own paths. Nothing here touches an account, a product or a fl
 
 ## Turning it on
 
-Set `SERVER_API_TOKEN` (at least 16 characters) — see [Environment Variables](../environments/env.md).
+Set `MCCENTRAL_SERVER_API_KEY` (at least 16 characters) — see [Environment Variables](../environments/env.md).
 **Unset, none of these routes exist**: they answer `404 route_not_found` like any unknown path,
 because a network's economy and inventories are not something to serve without a credential.
 
-Every request carries `Authorization: Bearer <SERVER_API_TOKEN>`. A missing or wrong token is
+Every request carries `Authorization: Bearer <MCCENTRAL_SERVER_API_KEY>`. A missing or wrong token is
 `401 invalid_server_token`. The comparison is constant-time. `GET /health` stays
 unauthenticated, and the plugins call it on start to check the server is reachable.
 
