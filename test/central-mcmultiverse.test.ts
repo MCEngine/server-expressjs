@@ -114,8 +114,10 @@ describe('MCMultiverse central routes', () => {
     await s.get(`${base}/worlds/${WORLD}/chests/10/64/-5`).expect(404);
     expect((await s.get(`${base}/worlds/${WORLD}/chests/11/64/-5`).expect(200)).body.chest.contents).toBe('cmlnaHQ=');
 
-    await s.del(`${base}/worlds/${WORLD}`).expect(204);
-    await s.get(`${base}/worlds/${WORLD}/chests/11/64/-5`).expect(404);
+    await s.del(`${base}/worlds/${WORLD}`).expect(404);
+    const closed = await s.post(`${base}/worlds/${WORLD}/close`).expect(200);
+    expect(closed.body.world.status).toBe('closed');
+    expect((await s.get(`${base}/worlds/${WORLD}/chests/11/64/-5`).expect(200)).body.chest.contents).toBe('cmlnaHQ=');
   });
 
   it('gives a world an owner account', async () => {

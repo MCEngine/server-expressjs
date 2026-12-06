@@ -9,10 +9,9 @@ import {
   accountTypeSchema,
   createUniverseRouter,
   mountPageRoutes,
-  type PageStore,
-  type UniverseRepository,
 } from '../universe/index.js';
-import type { CentralRealmRepository, RealmRefusal } from './repository.js';
+import type { RealmRefusal } from './repository.js';
+import type { CentralRealmServices } from './services.js';
 
 const systemCode = z.string().regex(/^[a-z][a-z0-9_]{0,49}$/, 'Not a system code.');
 const realmName = z.string().regex(/^[a-z0-9][a-z0-9_\-]{0,63}$/, 'Not a realm name.');
@@ -62,13 +61,9 @@ function refused(reason: RealmRefusal): Error {
  * and every account's inventory pages, ender chest pages and equipment kept
  * per realm under `/realms/:realmId/accounts/...`, so nothing crosses realms.
  */
-export function createCentralRealmRouter(
-  universe: UniverseRepository,
-  realms: CentralRealmRepository,
-  pages: PageStore,
-  clock: Clock,
-): Router {
-  const router = createUniverseRouter(universe, clock);
+export function createCentralRealmRouter(services: CentralRealmServices, clock: Clock): Router {
+  const { realms, pages } = services;
+  const router = createUniverseRouter(services.universe, clock, services.worldAccess);
   const now = () => iso(clock.now());
 
   router.get('/realm-types', async (_req, res) => {

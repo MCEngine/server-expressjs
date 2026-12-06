@@ -276,8 +276,17 @@ Routes on both prefixes:
 | `DELETE` | `/accounts/:accountType/:accountUuid/session` | `{server_id}` | `{released}`; only the holder releases |
 | `GET` | `/worlds` | | `{worlds}` by name |
 | `GET` | `/worlds/by-name/:name` | | `{world}`; `404 world_not_found` |
-| `GET` / `PUT` / `DELETE` | `/worlds/:worldId` | `PUT`: `{world_name, environment?, account_type?, account_uuid?}` | `{world}`; `409 world_name_taken`; `DELETE` is `204` and removes the world's chests |
+| `GET` / `PUT` | `/worlds/:worldId` | `PUT`: `{world_name, environment?, account_type?, account_uuid?}` | `{world}` with `status` (`open` or `closed`); `409 world_name_taken`. A world is never deleted |
+| `POST` | `/worlds/:worldId/open`, `/worlds/:worldId/close` | | `{world}`; `404 world_not_found`. Closing keeps every row |
+| `GET` / `PUT` / `POST` / `DELETE` | `/worlds/:worldId/access/rules` | `PUT`: `{rules: [rule]}` replaces all; `POST` / `DELETE`: one rule | `{rules}`; `POST` answers `201` with `added: true` or `200` with `added: false`; `DELETE` answers `removed` |
+| `GET` | `/worlds/:worldId/access/:accountType/:accountUuid` | | `{access}`: `{allowed: true, via}` or `{allowed: false, reason, required_membership}` |
 | `GET` / `PUT` / `DELETE` | `/worlds/:worldId/chests/:x/:y/:z` | `PUT`: `{contents}` | `{chest}`, one chest block; `404 chest_not_found` or `world_not_found` |
+
+A rule is `{rule: "require", membership_type}` or `{rule: "allow" | "deny", account_type,
+account_uuid}`. The check refuses everyone while the world is `closed` (`reason: closed`); a
+deny entry for the account refuses it (`denied`); an allow entry admits it (`via: allowed`);
+with no `require` rule the world is open to all (`via: open`); otherwise the account's active
+membership must be one of the required types (`via: membership`, or `membership_required`).
 
 Page routes, under `/api/mcmultiverse/accounts/:accountType/:accountUuid` and
 `/api/mcrealm/realms/:realmId/accounts/:accountType/:accountUuid`:

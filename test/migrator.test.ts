@@ -118,7 +118,11 @@ describe('010-central-universe', () => {
   it('drops and recreates every MCMultiverse and MCRealm table', async () => {
     const t = await freshDatabase();
     try {
-      const migration = migrations(dialectTypes('sqlite'))['010-central-universe']!;
+      const all = migrations(dialectTypes('sqlite'));
+      const migration = all['010-central-universe']!;
+      // Later migrations alter these tables, so they roll back first, newest first.
+      const later = Object.keys(all).filter((name) => name > '010-central-universe').reverse();
+      for (const name of later) await all[name]!.down!(t.db);
       await migration.down!(t.db);
       await migration.up(t.db);
       const tables = await sql<{ name: string }>`
