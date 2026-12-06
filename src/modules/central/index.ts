@@ -2,6 +2,7 @@ import type { Express } from 'express';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import type { Clock } from '../../lib/clock.js';
+import type { Storage } from '../../storage/index.js';
 import { requireCentralKey } from './guard.js';
 import { createWindowLimiter, rateLimitCentral } from './rateLimit.js';
 import {
@@ -62,6 +63,10 @@ export interface CentralServices {
 }
 
 export interface CentralOptions {
+  /** Where MCRealm world bundles are stored. */
+  readonly storage: Storage;
+  /** The largest world bundle accepted, in bytes. */
+  readonly worldBundleMaxBytes?: number;
   readonly brain?: Partial<BrainSettings>;
   /** The AI API client; a test passes a fake. */
   readonly llm?: LlmClient;
@@ -74,11 +79,9 @@ const DEFAULT_BRAIN: BrainSettings = {
   maxSteps: 5,
 };
 
-export function createCentralServices(
-  db: Kysely<Database>,
-  clock: Clock,
-  options: CentralOptions = {},
-): CentralServices {
+const DEFAULT_WORLD_BUNDLE_MAX_BYTES = 1024 * 1024 * 1024;
+
+export function createCentralServices(db: Kysely<Database>, clock: Clock, options: CentralOptions): CentralServices {
   const logs = createCentralLogRepository(db);
   const knowledge = createKnowledgeRepository(db);
   const brain = createBrainService(
@@ -100,7 +103,10 @@ export function createCentralServices(
     logs,
     stories: createCentralStoryRepository(db),
     multiverse: createCentralMultiverseServices(db),
-    realm: createCentralRealmServices(db),
+    realm: createCentralRealmServices(db, {
+      storage: options.storage,
+      maxBytes: options.worldBundleMaxBytes ?? DEFAULT_WORLD_BUNDLE_MAX_BYTES,
+    }),
     knowledge,
     brain,
   };

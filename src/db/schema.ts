@@ -731,6 +731,17 @@ export interface McrealmTransferTicketsTable {
   created_at: Timestamp;
 }
 
+/** The current zipped folder of an MCRealm world, stored under `storage_key`. */
+export interface McrealmWorldBundlesTable {
+  world_id: string;
+  storage_key: string;
+  size_bytes: ColumnType<number, number, number>;
+  sha256: string;
+  uploaded_by: string;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
 export interface Database {
   accounts: AccountsTable;
   account_profiles: AccountProfilesTable;
@@ -810,6 +821,7 @@ export interface Database {
   mcrealm_instances: McrealmInstancesTable;
   mcrealm_world_leases: McrealmWorldLeasesTable;
   mcrealm_transfer_tickets: McrealmTransferTicketsTable;
+  mcrealm_world_bundles: McrealmWorldBundlesTable;
 }
 
 export type Account = Selectable<AccountsTable>;

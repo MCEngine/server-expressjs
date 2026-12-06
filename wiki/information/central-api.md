@@ -342,6 +342,18 @@ there with the 1.21 transfer packet and a single use ticket in a cookie, not thr
 A lease passes to another instance only when it expired or its holder stopped beating, so an
 instance renews its leases with its heartbeat. Tickets are kept by their SHA-256.
 
+World bundles move a world's folder between machines: an instance zips it when it unloads or
+closes the world and uploads it; the next instance downloads it before loading.
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| `GET` | `/worlds/:worldId/bundle/info` | | `{bundle}` with `size_bytes`, `sha256`, `uploaded_by`, `updated_at`; `404 bundle_not_found` |
+| `GET` | `/worlds/:worldId/bundle` | | the zip, with `x-mcc-content-sha256` |
+| `PUT` | `/worlds/:worldId/bundle/:serverId` | the zip as `application/zip`, with `x-mcc-content-sha256` | `{bundle}`; `409 lease_not_held` unless `serverId` holds the lease; `400 checksum_mismatch`; `413 bundle_too_large` past `MCCENTRAL_WORLD_BUNDLE_MAX_MB` |
+
+The upload streams to the storage driver and is never unpacked here. A signed upload signs the
+declared `x-mcc-content-sha256` as its body hash, and the bytes must match it.
+
 ## The central brain — `/api/mcagents/ask_global`
 
 MCAgents' `ask_global` tool hands a question to an agent that runs **here**, separate from the

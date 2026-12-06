@@ -50,6 +50,7 @@ transactions across the shapes the schema uses, so it is not one more dialect. S
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `MCCENTRAL_SERVER_API_KEY` | string, ≥ 16 chars | unset | The master key, accepted on every central route family. Game servers on the same machine read the same name. **Unset or empty turns the [central plugin routes](../information/central-api.md) off.** |
+| `MCCENTRAL_WORLD_BUNDLE_MAX_MB` | integer 1 to 65536 | `1024` | The largest zipped MCRealm world folder accepted; past it, `413 bundle_too_large` |
 | `MCCENTRAL_RATE_LIMIT_PER_MINUTE` | integer ≥ 1 | `1200` | Requests one central caller (the master key or one issued key) may send per minute; past it, `429 rate_limited` |
 | `CENTRAL_AGENT_MODEL` | string | `openrouter/free` | The model the central brain thinks with when a question names none |
 | `CENTRAL_EMBEDDING_MODEL` | string | `openai/text-embedding-3-small` | Lower-cased. What searches are embedded with; must match the model MCLog embeds with |

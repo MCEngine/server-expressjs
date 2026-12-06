@@ -8,3 +8,4 @@ export {
   type CentralCaller,
   type PresentedRequest,
 } from './authenticator.js';
+export { sha256Hex } from './signature.js';

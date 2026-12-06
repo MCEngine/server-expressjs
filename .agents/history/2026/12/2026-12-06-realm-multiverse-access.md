@@ -116,3 +116,12 @@ The record and the open work item. Nothing else changes.
   `registry.ts`, `leases.ts`, `tickets.ts` and `routes.ts`, mounted on `/api/mcrealm`.
 - The plugin renews its leases with its heartbeat; task 7 lets the lease holder upload the
   world folder.
+
+### Task 7 — feat/world-bundles
+
+- `Storage.putStream` (disk and memory) streams with a byte cap and a running SHA-256.
+- Signed requests now sign a body hash: of the JSON bytes, or the `x-mcc-content-sha256` a
+  streamed upload declares (`guard.ts`).
+- Migration `016-world-bundles` and `src/modules/central/mcrealm/bundles/`: upload by the lease
+  holder only, download with the hash, replaced objects deleted.
+  `MCCENTRAL_WORLD_BUNDLE_MAX_MB` (default 1024). `createCentralServices` now needs `storage`.

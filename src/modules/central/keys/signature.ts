@@ -23,7 +23,8 @@ export interface SignedRequest {
   path: string;
   timestamp: number;
   nonce: string;
-  body: Uint8Array;
+  /** Lower-case hex SHA-256 of the body bytes. */
+  bodySha256: string;
 }
 
 const FIELD = /^\s*(key|ts|nonce|sig)=([^,\s]+)\s*$/;
@@ -49,9 +50,13 @@ export function parseSignatureHeader(header: string | undefined): SignedClaim | 
  * in hex, joined by newlines.
  */
 export function canonicalMessage(req: SignedRequest): Uint8Array {
-  const bodyHash = createHash('sha256').update(req.body).digest('hex');
-  const text = [MESSAGE_VERSION, req.method.toUpperCase(), req.path, String(req.timestamp), req.nonce, bodyHash].join('\n');
+  const text = [MESSAGE_VERSION, req.method.toUpperCase(), req.path, String(req.timestamp), req.nonce, req.bodySha256].join('\n');
   return new TextEncoder().encode(text);
+}
+
+/** The lower-case hex SHA-256 of some bytes, as a signed message carries a body. */
+export function sha256Hex(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
 }
 
 /** Whether `signature` is the ML-DSA-65 signature of `message` under `publicKey`. */

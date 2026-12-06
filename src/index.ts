@@ -69,6 +69,8 @@ const audit = createAuditService(database.db, systemClock, (error) => {
 const sources = createSourceService(database.db, storage, systemClock);
 const news = createNewsService(createNewsRepository(database.db), systemClock);
 const central = createCentralServices(database.db, systemClock, {
+  storage,
+  worldBundleMaxBytes: config.MCCENTRAL_WORLD_BUNDLE_MAX_MB * 1024 * 1024,
   brain: {
     agentModel: config.CENTRAL_AGENT_MODEL,
     embeddingModel: config.CENTRAL_EMBEDDING_MODEL,

@@ -12,6 +12,7 @@ import {
 } from '../universe/index.js';
 import { mountAccessRoutes } from '../access/index.js';
 import { mountInstanceRoutes } from './instances/index.js';
+import { mountBundleRoutes } from './bundles/index.js';
 import type { RealmRefusal, RealmStatus } from './repository.js';
 import type { CentralRealmServices } from './services.js';
 
@@ -139,6 +140,7 @@ export function createCentralRealmRouter(services: CentralRealmServices, clock: 
   });
 
   mountInstanceRoutes(router, services.instances, clock);
+  mountBundleRoutes(router, services.bundles, clock);
 
   const realmScope = async (req: Request) => {
     const realmId = uuidParam(req, 'realmId');

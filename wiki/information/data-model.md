@@ -538,7 +538,9 @@ membership type per account (primary key and cascade to `universe_accounts`) wit
 `world_id`, so one holder per world; cascades from the world and the instance) holds
 `server_id`, `acquired_at` and `expires_at`. `mcrealm_transfer_tickets` (primary key
 `ticket_hash`, the SHA-256 of the ticket) holds the account, `world_id`, `target_server_id` and
-`expires_at`; a consumed or expired ticket is deleted.
+`expires_at`; a consumed or expired ticket is deleted. `mcrealm_world_bundles` (primary key
+`world_id`) names the storage object holding a world's current zipped folder (`storage_key`,
+`size_bytes`, `sha256`, `uploaded_by`); a replaced object is deleted from storage.
 ### The central brain
 
 | Table | Key | Notes |
