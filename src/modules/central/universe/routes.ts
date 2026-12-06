@@ -7,7 +7,14 @@ import { iso, type Clock } from '../../../lib/clock.js';
 import { strictObject, uuidParam, uuidSchema } from '../http.js';
 import { accountParam, accountTypeSchema } from '../accountParams.js';
 import type { PageKind, PageScope, PageStore } from './pages.js';
-import type { BlockPosition, UniverseRepository } from './repository.js';
+import { mountAccessRoutes, type AccessRuleStore, type MembershipLookup } from '../access/index.js';
+import type { BlockPosition, UniverseRepository, WorldStatus } from './repository.js';
+
+/** What the world access routes read: the world rules and who holds which membership. */
+export interface WorldAccess {
+  rules: AccessRuleStore;
+  membership: MembershipLookup;
+}
 
 /** Base64 item contents as the plugins write them; empty is never valid. */
 export const contentsSchema = z.string().min(1).max(4_000_000).regex(/^[A-Za-z0-9+/=\r\n]+$/, 'Not Base64.');
@@ -74,7 +81,7 @@ const snapshotSchema = strictObject({
  * page limits, the cross-server session lock, worlds, and chest blocks. One
  * router serves both `/api/mcmultiverse` and `/api/mcrealm`.
  */
-export function createUniverseRouter(repo: UniverseRepository, clock: Clock): Router {
+export function createUniverseRouter(repo: UniverseRepository, clock: Clock, access: WorldAccess): Router {
   const router = Router();
   const now = () => iso(clock.now());
 
@@ -137,9 +144,23 @@ export function createUniverseRouter(repo: UniverseRepository, clock: Clock): Ro
     res.json({ world });
   });
 
-  router.delete('/worlds/:worldId', async (req, res) => {
-    if (!(await repo.deleteWorld(uuidParam(req, 'worldId')))) throw errors.notFound('world_not_found', 'No such world.');
-    res.status(204).end();
+  for (const [action, status] of [['open', 'open'], ['close', 'closed']] as const satisfies readonly [string, WorldStatus][]) {
+    router.post(`/worlds/:worldId/${action}`, async (req, res) => {
+      const world = await repo.setWorldStatus(uuidParam(req, 'worldId'), status, now());
+      if (world === undefined) throw errors.notFound('world_not_found', 'No such world.');
+      res.json({ world });
+    });
+  }
+
+  mountAccessRoutes(router, '/worlds/:worldId', {
+    store: access.rules,
+    membership: access.membership,
+    clock,
+    subjectOf: async (req) => {
+      const world = await repo.world(uuidParam(req, 'worldId'));
+      if (world === undefined) throw errors.notFound('world_not_found', 'No such world.');
+      return { id: world.id, open: world.status === 'open' };
+    },
   });
 
   router.get('/worlds/:worldId/chests/:x/:y/:z', async (req, res) => {

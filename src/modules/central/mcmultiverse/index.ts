@@ -6,15 +6,19 @@ import {
   createPageStore,
   createUniverseRepository,
   createUniverseRouter,
+  createWorldAccess,
   mountPageRoutes,
   type PageStore,
   type UniverseRepository,
+  type WorldAccess,
 } from '../universe/index.js';
+import { NO_MEMBERSHIP } from '../access/index.js';
 
 /** MCMultiverse's central storage: the shared tables plus its own pages. */
 export interface CentralMultiverseServices {
   readonly universe: UniverseRepository;
   readonly pages: PageStore;
+  readonly worldAccess: WorldAccess;
 }
 
 export function createCentralMultiverseServices(db: Kysely<Database>): CentralMultiverseServices {
@@ -25,6 +29,7 @@ export function createCentralMultiverseServices(db: Kysely<Database>): CentralMu
       enderchest: 'mcmultiverse_account_enderchest',
       equipment: 'mcmultiverse_account_equipment',
     }),
+    worldAccess: createWorldAccess(db, NO_MEMBERSHIP),
   };
 }
 
@@ -34,7 +39,7 @@ export function createCentralMultiverseServices(db: Kysely<Database>): CentralMu
  * every world and on every server of the network.
  */
 export function createCentralMultiverseRouter(services: CentralMultiverseServices, clock: Clock): Router {
-  const router = createUniverseRouter(services.universe, clock);
+  const router = createUniverseRouter(services.universe, clock, services.worldAccess);
   mountPageRoutes(router, '', services.pages, () => Promise.resolve({}), clock);
   return router;
 }

@@ -29,6 +29,8 @@ export interface World {
   id: string;
   world_name: string;
   environment: string;
+  /** `open` or `closed`. */
+  status: string;
   account_type: string | null;
   account_uuid: string | null;
   created_at: string;
@@ -41,6 +43,9 @@ export interface WorldInput {
   account_type: string | null;
   account_uuid: string | null;
 }
+
+/** A closed world refuses access and keeps every row it owns. */
+export type WorldStatus = 'open' | 'closed';
 
 /** One chest block: 27 slots of Base64 contents at a block position. */
 export interface Chest {
@@ -81,7 +86,8 @@ export interface UniverseRepository {
   worldByName(name: string): Promise<World | undefined>;
   /** Creates or replaces a world; undefined when another world holds the name. */
   putWorld(id: string, input: WorldInput, at: string): Promise<World | undefined>;
-  deleteWorld(id: string): Promise<boolean>;
+  /** Opens or closes a world; undefined when it does not exist. Worlds are never deleted. */
+  setWorldStatus(id: string, status: WorldStatus, at: string): Promise<World | undefined>;
   chest(position: BlockPosition): Promise<Chest | undefined>;
   /** Stores a chest's contents, creating the row with `newId` when absent; undefined when the world does not exist. */
   putChest(position: BlockPosition, contents: string, newId: string, at: string): Promise<Chest | undefined>;
@@ -131,7 +137,7 @@ function worldQuery(db: Db) {
   return db
     .selectFrom('universe_worlds as w')
     .innerJoin('universe_world_property as p', 'p.world_id', 'w.id')
-    .select(['w.id', 'p.world_name', 'p.environment', 'w.account_type', 'w.account_uuid', 'w.created_at', 'p.updated_at']);
+    .select(['w.id', 'p.world_name', 'p.environment', 'p.status', 'w.account_type', 'w.account_uuid', 'w.created_at', 'p.updated_at']);
 }
 
 function chestQuery(db: Db, position: BlockPosition) {
@@ -246,9 +252,9 @@ export function createUniverseRepository(db: Kysely<Database>): UniverseReposito
         return worldQuery(trx).where('w.id', '=', id).executeTakeFirst();
       }),
 
-    deleteWorld: async (id) => {
-      const result = await db.deleteFrom('universe_worlds').where('id', '=', id).executeTakeFirst();
-      return Number(result.numDeletedRows) > 0;
+    setWorldStatus: async (id, status, at) => {
+      await db.updateTable('universe_world_property').set({ status, updated_at: at }).where('world_id', '=', id).execute();
+      return worldQuery(db).where('w.id', '=', id).executeTakeFirst();
     },
 
     chest: (position) => chestQuery(db, position).executeTakeFirst(),
