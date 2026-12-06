@@ -639,6 +639,8 @@ export interface McrealmRealmPropertyTable {
   realm_id: string;
   realm_name: string;
   display_name: string;
+  /** `open` or `closed`; a closed realm refuses access and keeps its data. */
+  status: ColumnType<string, string | undefined, string>;
   created_at: Timestamp;
   updated_at: Timestamp;
 }
@@ -672,6 +674,10 @@ export interface AccessRuleColumns {
 
 export interface UniverseWorldAccessTable extends AccessRuleColumns {
   world_id: string;
+}
+
+export interface McrealmRealmAccessTable extends AccessRuleColumns {
+  realm_id: string;
 }
 
 /** An account's membership type; past `expires_at` it counts as none. */
@@ -769,6 +775,7 @@ export interface Database {
   central_api_keys: CentralApiKeysTable;
   universe_world_access: UniverseWorldAccessTable;
   universe_account_membership: UniverseAccountMembershipTable;
+  mcrealm_realm_access: McrealmRealmAccessTable;
 }
 
 export type Account = Selectable<AccountsTable>;
