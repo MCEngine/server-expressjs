@@ -5,6 +5,7 @@ import { recordingLogger, testConfig } from './helpers.js';
 import { createApp } from '../src/app.js';
 import { createCentralServices, type CentralOptions, type CentralServices } from '../src/modules/central/index.js';
 import type { Clock } from '../src/lib/clock.js';
+import { createMemoryStorage } from '../src/storage/index.js';
 
 export const SECRET = 'a-central-secret-of-some-length';
 
@@ -30,12 +31,12 @@ export interface CentralStack {
  */
 export async function buildCentral(
   overrides: Partial<NodeJS.ProcessEnv> = { MCCENTRAL_SERVER_API_KEY: SECRET },
-  options: CentralOptions = {},
+  options: Partial<CentralOptions> = {},
 ): Promise<CentralStack> {
   const db = await freshDatabase();
   const at = { value: new Date('2026-01-01T00:00:00.000Z') };
   const clock: Clock = { now: () => at.value };
-  const central = createCentralServices(db.db, clock, options);
+  const central = createCentralServices(db.db, clock, { storage: createMemoryStorage(), ...options });
   const app = createApp({ config: testConfig(overrides), logger: recordingLogger(), services: { central } });
   const auth = (test: request.Test) => test.set('Authorization', `Bearer ${SECRET}`);
 

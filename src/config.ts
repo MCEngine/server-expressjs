@@ -112,6 +112,12 @@ const schema = z.object({
   MCCENTRAL_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(1_000_000).default(1200),
 
   /**
+   * The largest zipped world folder MCRealm may upload, in megabytes. Bundles
+   * stream to the storage driver, so this caps disk use, not memory.
+   */
+  MCCENTRAL_WORLD_BUNDLE_MAX_MB: z.coerce.number().int().min(1).max(65_536).default(1024),
+
+  /**
    * The central brain behind MCAgents' `ask_global`. It spends the key the
    * caller sends with each question and keeps none, so these are only which
    * model thinks, which model embeds a search, where the OpenAI-compatible API
