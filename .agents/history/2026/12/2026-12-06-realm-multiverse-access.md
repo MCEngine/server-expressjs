@@ -93,3 +93,10 @@ The record and the open work item. Nothing else changes.
   both prefixes. The account key moved to `src/modules/central/accountParams.ts` and MCRealm's
   services to `mcrealm/services.ts` to keep imports one way.
 - Task 4 swaps `NO_MEMBERSHIP` for the membership table; task 5 reuses the rule store for realms.
+
+### Task 4 — feat/account-membership
+
+- Migration `013-account-membership` and `universe/membership.ts` (repository and
+  `MembershipLookup`), with `GET|PUT|DELETE /accounts/:type/:uuid/membership` on both prefixes.
+- The world access check now reads it; `NO_MEMBERSHIP` is gone.
+- Task 3 also gained a test fix: the 010 round trip rolls back later migrations first.

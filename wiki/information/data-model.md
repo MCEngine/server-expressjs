@@ -528,7 +528,9 @@ composite and cascade, except a world's or realm's owner, which restricts.
 `universe_world_property.status` is `open` or `closed` (default `open`); worlds are closed, never
 deleted. `universe_world_access` holds a world's access rules: `id`, `world_id` (cascade),
 `rule` (`require`, `allow` or `deny`), `membership_type` for `require`, `account_type` and
-`account_uuid` for `allow` and `deny`, and `created_at`.
+`account_uuid` for `allow` and `deny`, and `created_at`. `universe_account_membership` holds one
+membership type per account (primary key and cascade to `universe_accounts`) with an optional
+`expires_at`; past it the membership counts as none.
 ### The central brain
 
 | Table | Key | Notes |

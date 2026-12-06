@@ -274,6 +274,7 @@ Routes on both prefixes:
 | `PATCH` | `/accounts/:accountType/:accountUuid/property` | `{inventory_page_limit?, enderchest_page_limit?}`, each 1 to 1000 | `{account}`; `404 account_not_found` |
 | `POST` | `/accounts/:accountType/:accountUuid/session` | `{server_id, stale_seconds?}` (default 30) | `{session}` when free, already this server's, or older than `stale_seconds`; `409 session_held` with `held_by` and `locked_at` otherwise |
 | `DELETE` | `/accounts/:accountType/:accountUuid/session` | `{server_id}` | `{released}`; only the holder releases |
+| `GET` / `PUT` / `DELETE` | `/accounts/:accountType/:accountUuid/membership` | `PUT`: `{membership_type, expires_at?}` (ISO 8601 with offset, or null for never) | `{membership}` with `active`; `PUT` creates the account; `GET` is `404 membership_not_found` when none; `DELETE` answers `{cleared}` |
 | `GET` | `/worlds` | | `{worlds}` by name |
 | `GET` | `/worlds/by-name/:name` | | `{world}`; `404 world_not_found` |
 | `GET` / `PUT` | `/worlds/:worldId` | `PUT`: `{world_name, environment?, account_type?, account_uuid?}` | `{world}` with `status` (`open` or `closed`); `409 world_name_taken`. A world is never deleted |
@@ -287,6 +288,8 @@ account_uuid}`. The check refuses everyone while the world is `closed` (`reason:
 deny entry for the account refuses it (`denied`); an allow entry admits it (`via: allowed`);
 with no `require` rule the world is open to all (`via: open`); otherwise the account's active
 membership must be one of the required types (`via: membership`, or `membership_required`).
+Memberships live on this server (one type per account, optional expiry), so a game server needs
+no membership plugin; an expired membership reads back with `active: false` and counts as none.
 
 Page routes, under `/api/mcmultiverse/accounts/:accountType/:accountUuid` and
 `/api/mcrealm/realms/:realmId/accounts/:accountType/:accountUuid`:
