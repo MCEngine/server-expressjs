@@ -22,9 +22,32 @@ Set `MCCENTRAL_SERVER_API_KEY` (at least 16 characters) — see [Environment Var
 **Unset, none of these routes exist**: they answer `404 route_not_found` like any unknown path,
 because a network's economy and inventories are not something to serve without a credential.
 
-Every request carries `Authorization: Bearer <MCCENTRAL_SERVER_API_KEY>`. A missing or wrong token is
-`401 invalid_server_token`. The comparison is constant-time. `GET /health` stays
-unauthenticated, and the plugins call it on start to check the server is reachable.
+Every request carries `Authorization: Bearer <key>`, where the key is either the master key
+(`MCCENTRAL_SERVER_API_KEY`, every route family) or a key issued with `npm run central-key`. A
+missing, wrong or revoked key is `401 invalid_server_token`. The master key comparison is
+constant-time; an issued key is looked up by its SHA-256, the only form stored. `GET /health`
+stays unauthenticated, and the plugins call it on start to check the server is reachable.
+
+### Issued keys
+
+Give each game server instance its own key, so one leaked key can be revoked without touching
+the rest of the network:
+
+```sh
+npm run central-key -- create lobby-1 mcrealm,mcmultiverse   # prints the key once
+npm run central-key -- list
+npm run central-key -- revoke lobby-1
+```
+
+A key is scoped to route families: `identity` (`/v1`), `economy`, `mcagents`, `mcmembership`,
+`mcagents-chat`, `mcpackage`, `mclog`, `mcstory`, `mcmultiverse`, `mcrealm`, or `*` for every
+family. A key used outside its scopes gets `403 scope_denied`.
+
+### Limits and bodies
+
+Each caller may send `MCCENTRAL_RATE_LIMIT_PER_MINUTE` requests a minute across every family;
+past it the answer is `429 rate_limited` with `Retry-After`. Bodies on `/api/mcmultiverse` and
+`/api/mcrealm` are strict: a field the route does not name is `400 validation_failed`.
 
 ## Paths are the plugins', not this service's
 

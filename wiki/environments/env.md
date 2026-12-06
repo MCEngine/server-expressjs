@@ -49,7 +49,8 @@ transactions across the shapes the schema uses, so it is not one more dialect. S
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `MCCENTRAL_SERVER_API_KEY` | string, ≥ 16 chars | unset | The shared secret every plugin's `central_server.token` carries. **Unset or empty turns the [central plugin routes](../information/central-api.md) off.** |
+| `MCCENTRAL_SERVER_API_KEY` | string, ≥ 16 chars | unset | The master key, accepted on every central route family. Game servers on the same machine read the same name. **Unset or empty turns the [central plugin routes](../information/central-api.md) off.** |
+| `MCCENTRAL_RATE_LIMIT_PER_MINUTE` | integer ≥ 1 | `1200` | Requests one central caller (the master key or one issued key) may send per minute; past it, `429 rate_limited` |
 | `CENTRAL_AGENT_MODEL` | string | `openrouter/free` | The model the central brain thinks with when a question names none |
 | `CENTRAL_EMBEDDING_MODEL` | string | `openai/text-embedding-3-small` | Lower-cased. What searches are embedded with; must match the model MCLog embeds with |
 | `CENTRAL_OPENROUTER_URL` | URL | `https://openrouter.ai/api/v1` | The OpenAI-compatible API the brain calls |

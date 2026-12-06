@@ -65,3 +65,15 @@ MCRealm/mcrealm and MCMultiverse/mcmultiverse depend on this chain and merge aft
 ### Task 1 — plan/realm-multiverse-access
 
 The record and the open work item. Nothing else changes.
+
+### Task 2 — feat/central-api-keys
+
+- The master key is read from `MCCENTRAL_SERVER_API_KEY`; every mention of the old name in
+  `src`, `test`, `.env.example`, `wiki/` and `.agents/` moved with it.
+- Migration `011-central-api-keys` and `src/modules/central/keys/` (scopes, key format,
+  repository, service, authenticator). `mountCentral` takes `{ masterKey, ratePerMinute }` and
+  guards each prefix with its family scope plus a per caller window limiter
+  (`MCCENTRAL_RATE_LIMIT_PER_MINUTE`, default 1200).
+- `npm run central-key -- create|list|revoke` in `src/cli/`.
+- Universe and mcrealm bodies are strict through `strictObject`.
+- Next tasks build their new schemas on `strictObject` and are reached through the same guard.
