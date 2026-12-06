@@ -1,0 +1,67 @@
+---
+name: 2026-12-06 Realm and Multiverse Access Task Record
+description: Per instance API keys, world and realm open, close and access rules, account membership, the MCRealm instance registry and world bundles, with one entry per task.
+tags:
+  - agents/history
+  - area/central
+date: 2026-12-06
+---
+
+# Task: realm and multiverse access on the central server
+
+## Why
+
+Asked for: MCRealm and MCMultiverse get permission nodes for every command, realms and worlds
+that open and close instead of being deleted, and access checked against the database, with
+membership types for premium only realms. MCRealm becomes central only and runs across many
+game server instances on one or many machines, sending players with the 1.21 transfer packet
+when a world is already loaded elsewhere. Both plugins read `MCCENTRAL_SERVER_URL` and
+`MCCENTRAL_SERVER_API_KEY` from config.yml, then from the machine environment. This server ships
+first, because both plugins call the routes it adds.
+
+## The decisions that were not in the request
+
+**One key name everywhere.** The master key is read from `MCCENTRAL_SERVER_API_KEY`, replacing
+`SERVER_API_TOKEN`, so a machine running this server and game servers can share one variable.
+Nothing is in production, so there is no fallback to the old name.
+
+**Per instance keys.** Besides the master key, an admin creates keys scoped to route families
+(`mcrealm`, `mcmultiverse`, ...). Only the SHA-256 of a key is stored; a key can be revoked, and
+every key is rate limited per minute. Bodies on the universe, mcrealm and mcmultiverse routes are
+strict and refuse unknown fields.
+
+**Close, never delete.** The routes that deleted a world or a realm are replaced by open and
+close. A closed world or realm refuses access; its data stays.
+
+**Access rules.** A world or realm may require one of a set of membership types and may allow or
+deny single accounts. Deny beats everything, an allow entry beats the membership requirement,
+and no rule at all means open.
+
+**Membership on this server.** `universe_account_membership` holds one membership type per
+account with an optional expiry, so MCRealm needs no membership plugin.
+
+**Instances and leases.** MCRealm instances register with a public host and port and send a
+heartbeat; a world is loaded by at most one instance at a time through a renewable lease. A
+transfer ticket is single use and expires after 30 seconds.
+
+**World bundles.** A zipped world folder is stored through the existing storage driver; only the
+lease holder may upload it.
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | This record | `plan/realm-multiverse-access` | |
+| 2 | API keys, key rename, rate limit, strict bodies | `feat/central-api-keys` | |
+| 3 | World open, close and access rules | `feat/world-access` | |
+| 4 | Account membership | `feat/account-membership` | |
+| 5 | Realm open, close and access check | `feat/realm-access` | |
+| 6 | Instance registry, world leases, transfer tickets | `feat/instance-registry` | |
+| 7 | World bundles | `feat/world-bundles` | |
+| 8 | Release 0.8.0 | `release/0.8.0` | |
+
+MCRealm/mcrealm and MCMultiverse/mcmultiverse depend on this chain and merge after it.
+
+### Task 1 — plan/realm-multiverse-access
+
+The record and the open work item. Nothing else changes.
