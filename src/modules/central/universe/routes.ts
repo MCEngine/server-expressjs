@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { errors } from '../../../errors.js';
 import { pathParam } from '../../../http/params.js';
 import { iso, type Clock } from '../../../lib/clock.js';
-import { uuidParam, uuidSchema } from '../http.js';
+import { strictObject, uuidParam, uuidSchema } from '../http.js';
 import type { PageKind, PageScope, PageStore } from './pages.js';
 import type { AccountKey, BlockPosition, UniverseRepository } from './repository.js';
 
@@ -49,21 +49,19 @@ function blockParam(req: Request): BlockPosition {
   return { worldId: uuidParam(req, 'worldId'), x: coordinate(req, 'x'), y: coordinate(req, 'y'), z: coordinate(req, 'z') };
 }
 
-const limitsSchema = z
-  .object({ inventory_page_limit: pageLimit.optional(), enderchest_page_limit: pageLimit.optional() })
+const limitsSchema = strictObject({ inventory_page_limit: pageLimit.optional(), enderchest_page_limit: pageLimit.optional() })
   .refine((l) => l.inventory_page_limit !== undefined || l.enderchest_page_limit !== undefined, {
     message: 'Give inventory_page_limit, enderchest_page_limit, or both.',
   });
 
-const sessionSchema = z.object({
+const sessionSchema = strictObject({
   server_id: uuidSchema,
   stale_seconds: z.number().int().min(1).max(3600).default(30),
 });
 
-const releaseSchema = z.object({ server_id: uuidSchema });
+const releaseSchema = strictObject({ server_id: uuidSchema });
 
-const worldSchema = z
-  .object({
+const worldSchema = strictObject({
     world_name: worldName,
     environment: environment.default('normal'),
     account_type: accountTypeSchema.nullable().default(null),
@@ -74,13 +72,13 @@ const worldSchema = z
     path: ['account_uuid'],
   });
 
-const contentsBody = z.object({ contents: contentsSchema });
+const contentsBody = strictObject({ contents: contentsSchema });
 
-const snapshotSchema = z.object({
-  inventory: z.array(z.object({ page_number: pageNumber, contents: contentsSchema })).max(1000).default([]),
+const snapshotSchema = strictObject({
+  inventory: z.array(strictObject({ page_number: pageNumber, contents: contentsSchema })).max(1000).default([]),
   equipment: contentsSchema.nullable().default(null),
-  enderchest: z.array(z.object({ page_number: pageNumber, contents: contentsSchema })).max(1000).default([]),
-  release_session: z.object({ server_id: uuidSchema }).nullable().default(null),
+  enderchest: z.array(strictObject({ page_number: pageNumber, contents: contentsSchema })).max(1000).default([]),
+  release_session: strictObject({ server_id: uuidSchema }).nullable().default(null),
 });
 
 /**

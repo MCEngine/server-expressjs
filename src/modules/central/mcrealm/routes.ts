@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { errors } from '../../../errors.js';
 import { pathParam } from '../../../http/params.js';
 import { iso, type Clock } from '../../../lib/clock.js';
-import { uuidParam, uuidSchema } from '../http.js';
+import { strictObject, uuidParam, uuidSchema } from '../http.js';
 import {
   accountTypeSchema,
   createUniverseRouter,
@@ -18,10 +18,9 @@ const systemCode = z.string().regex(/^[a-z][a-z0-9_]{0,49}$/, 'Not a system code
 const realmName = z.string().regex(/^[a-z0-9][a-z0-9_\-]{0,63}$/, 'Not a realm name.');
 const displayName = z.string().trim().min(1).max(64);
 
-const realmTypeBody = z.object({ display_name: displayName });
+const realmTypeBody = strictObject({ display_name: displayName });
 
-const newRealmSchema = z
-  .object({
+const newRealmSchema = strictObject({
     id: uuidSchema.optional(),
     realm_type: systemCode,
     realm_name: realmName,
@@ -34,8 +33,7 @@ const newRealmSchema = z
     path: ['account_uuid'],
   });
 
-const realmEditSchema = z
-  .object({ realm_name: realmName.optional(), display_name: displayName.optional() })
+const realmEditSchema = strictObject({ realm_name: realmName.optional(), display_name: displayName.optional() })
   .refine((e) => e.realm_name !== undefined || e.display_name !== undefined, {
     message: 'Give realm_name, display_name, or both.',
   });

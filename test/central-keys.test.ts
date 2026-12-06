@@ -94,3 +94,21 @@ describe('central API keys', () => {
     expect(limited.headers['retry-after']).toBe('60');
   });
 });
+
+describe('strict central bodies', () => {
+  let s: CentralStack;
+
+  afterEach(async () => {
+    await s.destroy();
+  });
+
+  it('refuses a field the route does not name', async () => {
+    s = await buildCentral();
+    const world = 'cccccccc-3333-0000-0000-000000000003';
+    await s.put(`/api/mcmultiverse/worlds/${world}`, { world_name: 'lobby', id: 'x' }).expect(400);
+    await s.put(`/api/mcmultiverse/worlds/${world}`, { world_name: 'lobby' }).expect(200);
+    await s
+      .put(`/api/mcrealm/realm-types/global`, { display_name: 'Global', created_at: '2000-01-01' })
+      .expect(400);
+  });
+});

@@ -18,6 +18,14 @@ export const uuidSchema = z
   .regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, 'Not a UUID.')
   .transform((value) => value.toLowerCase());
 
+/**
+ * A request body object that refuses any field it does not name, so a crafted
+ * payload cannot smuggle a column through to a repository.
+ */
+export function strictObject<T extends z.ZodRawShape>(shape: T) {
+  return z.object(shape).strict();
+}
+
 /** A whole number sent as a JSON number or as a string. */
 export const integerSchema = z.union([z.number().int(), z.string().regex(/^-?\d+$/).transform(Number)]);
 
