@@ -3,14 +3,14 @@ name: Open Work
 description: Work that is in progress or planned for this repository, with the evidence for each item.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Open Work
 
 ## In Progress
 
-- None. No `TODO`, `FIXME` or skipped test exists in `src/` or `test/`.
+- [ ] Realm and multiverse access: API keys, open and close, access rules, membership, instances, world bundles, release 0.8.0. evidence: [[2026-12-06-realm-multiverse-access]]
 
 ## Planned
 
