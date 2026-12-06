@@ -15,6 +15,7 @@
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "start": "node dist/index.js",
+    "central-key": "node dist/cli/central-key.js",
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
