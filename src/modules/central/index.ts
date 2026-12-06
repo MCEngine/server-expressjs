@@ -2,7 +2,15 @@ import type { Express } from 'express';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema.js';
 import type { Clock } from '../../lib/clock.js';
-import { requireServerToken } from './guard.js';
+import { requireCentralKey } from './guard.js';
+import { createWindowLimiter, rateLimitCentral } from './rateLimit.js';
+import {
+  createApiKeyRepository,
+  createApiKeyService,
+  createCentralAuthenticator,
+  type ApiKeyService,
+  type CentralScope,
+} from './keys/index.js';
 import { createCentralIdentityRepository, createCentralIdentityRouter, type CentralIdentityRepository } from './identity/index.js';
 import { createCentralEconomyRepository, createCentralEconomyRouter, type CentralEconomyRepository } from './economy/index.js';
 import { createCentralMcagentsRepository, createCentralMcagentsRouter, type CentralMcagentsRepository } from './mcagents/index.js';
@@ -28,7 +36,8 @@ import {
   type LlmClient,
 } from './brain/index.js';
 
-export { requireServerToken } from './guard.js';
+export { requireCentralKey } from './guard.js';
+export { CENTRAL_SCOPES, parseScopes, type ApiKeyService } from './keys/index.js';
 
 /**
  * What the central plugin routes need: one repository per plugin family, and
@@ -36,6 +45,7 @@ export { requireServerToken } from './guard.js';
  */
 export interface CentralServices {
   readonly clock: Clock;
+  readonly keys: ApiKeyService;
   readonly identity: CentralIdentityRepository;
   readonly economy: CentralEconomyRepository;
   readonly mcagents: CentralMcagentsRepository;
@@ -79,6 +89,7 @@ export function createCentralServices(
   );
   return {
     clock,
+    keys: createApiKeyService(createApiKeyRepository(db), clock),
     identity: createCentralIdentityRepository(db),
     economy: createCentralEconomyRepository(db),
     mcagents: createCentralMcagentsRepository(db),
@@ -94,25 +105,36 @@ export function createCentralServices(
   };
 }
 
+/** How the central routes are guarded. */
+export interface CentralGuardSettings {
+  /** `MCCENTRAL_SERVER_API_KEY`: accepted on every route family. */
+  readonly masterKey: string;
+  /** Requests one caller may send per minute, across every family. */
+  readonly ratePerMinute: number;
+}
+
 /**
- * Mounts every central plugin route behind the shared secret.
+ * Mounts every central plugin route behind the key guard and the rate limit.
  *
  * Each family is mounted at its own exact prefix rather than under one shared
  * parent, because the released plugins already call these paths and one of
  * them -- `/v1` -- sits beside this service's own `/api/v1`. The guard is
- * attached per prefix, so it never sees a request meant for anything else.
+ * attached per prefix with that family's scope, so it never sees a request
+ * meant for anything else and a key scoped to one family opens no other.
  */
-export function mountCentral(app: Express, central: CentralServices, secret: string): void {
-  const guard = requireServerToken(secret);
-  app.use('/v1', guard, createCentralIdentityRouter(central.identity, central.clock));
-  app.use('/api/economy', guard, createCentralEconomyRouter(central.economy, central.clock));
-  app.use('/api/mcagents', guard, createBrainRouter(central.brain, central.knowledge));
-  app.use('/api/mcagents', guard, createCentralMcagentsRouter(central.mcagents, central.clock));
-  app.use('/api/mcmembership', guard, createCentralMembershipRouter(central.membership, central.clock));
-  app.use('/api/mcagents-chat', guard, createCentralChatRouter(central.chat, central.clock));
-  app.use('/api/mcpackage', guard, createCentralPackageRouter(central.packages, central.clock));
-  app.use('/api/mclog', guard, createCentralLogRouter(central.logs, central.clock));
-  app.use('/api/mcstory', guard, createCentralStoryRouter(central.stories, central.clock));
-  app.use('/api/mcmultiverse', guard, createCentralMultiverseRouter(central.multiverse, central.clock));
-  app.use('/api/mcrealm', guard, createCentralRealmRouterFor(central.realm, central.clock));
+export function mountCentral(app: Express, central: CentralServices, settings: CentralGuardSettings): void {
+  const auth = createCentralAuthenticator(settings.masterKey, central.keys);
+  const limit = rateLimitCentral(createWindowLimiter(settings.ratePerMinute, 60_000, central.clock));
+  const guard = (scope: CentralScope) => [requireCentralKey(auth, scope), limit];
+  app.use('/v1', guard('identity'), createCentralIdentityRouter(central.identity, central.clock));
+  app.use('/api/economy', guard('economy'), createCentralEconomyRouter(central.economy, central.clock));
+  app.use('/api/mcagents', guard('mcagents'), createBrainRouter(central.brain, central.knowledge));
+  app.use('/api/mcagents', guard('mcagents'), createCentralMcagentsRouter(central.mcagents, central.clock));
+  app.use('/api/mcmembership', guard('mcmembership'), createCentralMembershipRouter(central.membership, central.clock));
+  app.use('/api/mcagents-chat', guard('mcagents-chat'), createCentralChatRouter(central.chat, central.clock));
+  app.use('/api/mcpackage', guard('mcpackage'), createCentralPackageRouter(central.packages, central.clock));
+  app.use('/api/mclog', guard('mclog'), createCentralLogRouter(central.logs, central.clock));
+  app.use('/api/mcstory', guard('mcstory'), createCentralStoryRouter(central.stories, central.clock));
+  app.use('/api/mcmultiverse', guard('mcmultiverse'), createCentralMultiverseRouter(central.multiverse, central.clock));
+  app.use('/api/mcrealm', guard('mcrealm'), createCentralRealmRouterFor(central.realm, central.clock));
 }

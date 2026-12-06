@@ -132,7 +132,10 @@ export function createApp({ config, logger, probes = [], services = {} }: AppOpt
   }
 
   if (services.central !== undefined && config.MCCENTRAL_SERVER_API_KEY !== undefined) {
-    mountCentral(app, services.central, config.MCCENTRAL_SERVER_API_KEY);
+    mountCentral(app, services.central, {
+      masterKey: config.MCCENTRAL_SERVER_API_KEY,
+      ratePerMinute: config.MCCENTRAL_RATE_LIMIT_PER_MINUTE,
+    });
   }
 
   app.use(notFoundHandler);

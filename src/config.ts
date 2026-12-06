@@ -105,6 +105,13 @@ const schema = z.object({
     .pipe(z.string().min(16).optional()),
 
   /**
+   * Requests one central caller (the master key or one issued key) may send
+   * per minute, across every plugin family. A quit save is one request, so the
+   * default leaves a busy network plenty of room while stopping a flood.
+   */
+  MCCENTRAL_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(1_000_000).default(1200),
+
+  /**
    * The central brain behind MCAgents' `ask_global`. It spends the key the
    * caller sends with each question and keeps none, so these are only which
    * model thinks, which model embeds a search, where the OpenAI-compatible API

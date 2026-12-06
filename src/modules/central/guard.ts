@@ -1,27 +1,40 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { errors } from '../../errors.js';
+import { grants, type CentralAuthenticator, type CentralCaller, type CentralScope } from './keys/index.js';
 
-/**
- * Admits a request whose bearer token is the deployment's `MCCENTRAL_SERVER_API_KEY`.
- *
- * This is the only credential on the central plugin routes: a game server is
- * not a person and holds no session, and every plugin on a network carries
- * the same secret in its `central_server.token`. Both sides are hashed before
- * the comparison so the comparison is constant-time whatever the lengths are,
- * which `timingSafeEqual` alone refuses to be.
- */
-export function requireServerToken(secret: string): RequestHandler {
-  const expected = digest(secret);
-  return (req, _res, next) => {
-    const header = req.get('authorization') ?? '';
-    const match = /^Bearer\s+(.+)$/i.exec(header);
-    if (match === null || !timingSafeEqual(digest(match[1]!.trim()), expected)) {
-      next(errors.unauthorized('invalid_server_token', 'A valid central server token is required.'));
-      return;
-    }
-    next();
-  };
+/** Where the guard leaves the caller for the middleware after it. */
+export const CALLER_LOCAL = 'centralCaller';
+
+/** Reads the bearer secret from an `Authorization` header, if there is one. */
+export function bearerOf(header: string | undefined): string | undefined {
+  const match = /^Bearer\s+(.+)$/i.exec(header ?? '');
+  return match === null ? undefined : match[1]!.trim();
 }
 
-const digest = (value: string): Buffer => createHash('sha256').update(value).digest();
+/**
+ * Admits a request whose bearer secret is the master key or an issued key
+ * scoped to `scope`. A game server is not a person and holds no session, so
+ * this is the only credential on the central plugin routes.
+ */
+export function requireCentralKey(auth: CentralAuthenticator, scope: CentralScope): RequestHandler {
+  return (req, res, next) => {
+    const presented = bearerOf(req.get('authorization'));
+    if (presented === undefined) {
+      next(errors.unauthorized('invalid_server_token', 'A valid central server key is required.'));
+      return;
+    }
+    auth
+      .authenticate(presented)
+      .then((caller: CentralCaller | undefined) => {
+        if (caller === undefined) {
+          next(errors.unauthorized('invalid_server_token', 'A valid central server key is required.'));
+        } else if (!grants(caller.scopes, scope)) {
+          next(errors.forbidden('scope_denied', `This key is not scoped to ${scope}.`, { scope }));
+        } else {
+          res.locals[CALLER_LOCAL] = caller;
+          next();
+        }
+      })
+      .catch(next);
+  };
+}
