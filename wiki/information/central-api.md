@@ -22,22 +22,45 @@ Set `MCCENTRAL_SERVER_API_KEY` (at least 16 characters) — see [Environment Var
 **Unset, none of these routes exist**: they answer `404 route_not_found` like any unknown path,
 because a network's economy and inventories are not something to serve without a credential.
 
-Every request carries `Authorization: Bearer <key>`, where the key is either the master key
-(`MCCENTRAL_SERVER_API_KEY`, every route family) or a key issued with `npm run central-key`. A
-missing, wrong or revoked key is `401 invalid_server_token`. The master key comparison is
-constant-time; an issued key is looked up by its SHA-256, the only form stored. `GET /health`
-stays unauthenticated, and the plugins call it on start to check the server is reachable.
+Every request carries one of two credentials in `Authorization`:
 
-### Issued keys
+- `Bearer <MCCENTRAL_SERVER_API_KEY>`, the master key, opens every route family. Every plugin
+  that predates issued keys sends this. The comparison is constant-time.
+- `MCC-MLDSA65 key=<id>,ts=<unix ms>,nonce=<base64url>,sig=<base64url>`, a post-quantum
+  signature made with an issued key, opens that key's scopes.
 
-Give each game server instance its own key, so one leaked key can be revoked without touching
-the rest of the network:
+A missing, wrong, revoked, replayed or stale credential is `401 invalid_server_token`.
+`GET /health` stays unauthenticated, and the plugins call it on start to check the server is
+reachable.
+
+### Issued keys are post-quantum
+
+An issued key is an ML-DSA-65 key pair (FIPS 204, the NIST post-quantum signature standard).
+The operator stores one string, `mcc_<id>.<seed>`, where the seed is the 32 random bytes the
+whole key pair is derived from. This server keeps only the public key, so neither its database
+nor a captured request holds anything that can sign.
 
 ```sh
 npm run central-key -- create lobby-1 mcrealm,mcmultiverse   # prints the key once
 npm run central-key -- list
 npm run central-key -- revoke lobby-1
 ```
+
+For each request the game server signs these lines, joined by `\n`, with ML-DSA-65 (pure mode,
+empty context):
+
+```
+MCC-MLDSA65-v1
+<METHOD, upper case>
+<path and query exactly as sent, for example /api/mcrealm/worlds>
+<ts, milliseconds since the epoch>
+<nonce, 16 to 64 base64url characters, new for every request>
+<SHA-256 of the raw body bytes, lower-case hex; of zero bytes when there is no body>
+```
+
+The server refuses a timestamp more than 60 seconds from its own clock and a nonce it has
+already seen for that key, so a captured request cannot be sent again. A proxy in front of this
+server must not rewrite the path, or the signature no longer matches.
 
 A key is scoped to route families: `identity` (`/v1`), `economy`, `mcagents`, `mcmembership`,
 `mcagents-chat`, `mcpackage`, `mclog`, `mcstory`, `mcmultiverse`, `mcrealm`, or `*` for every

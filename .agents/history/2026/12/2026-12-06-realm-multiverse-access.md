@@ -25,8 +25,9 @@ first, because both plugins call the routes it adds.
 `SERVER_API_TOKEN`, so a machine running this server and game servers can share one variable.
 Nothing is in production, so there is no fallback to the old name.
 
-**Per instance keys.** Besides the master key, an admin creates keys scoped to route families
-(`mcrealm`, `mcmultiverse`, ...). Only the SHA-256 of a key is stored; a key can be revoked, and
+**Per instance keys, post-quantum.** Besides the master key, an admin creates keys scoped to
+route families (`mcrealm`, `mcmultiverse`, ...). Each is an ML-DSA-65 key pair and only its
+public key is stored; requests are signed, so no secret crosses the wire; a key can be revoked, and
 every key is rate limited per minute. Bodies on the universe, mcrealm and mcmultiverse routes are
 strict and refuse unknown fields.
 
@@ -70,8 +71,12 @@ The record and the open work item. Nothing else changes.
 
 - The master key is read from `MCCENTRAL_SERVER_API_KEY`; every mention of the old name in
   `src`, `test`, `.env.example`, `wiki/` and `.agents/` moved with it.
-- Migration `011-central-api-keys` and `src/modules/central/keys/` (scopes, key format,
-  repository, service, authenticator). `mountCentral` takes `{ masterKey, ratePerMinute }` and
+- Migration `011-central-api-keys` and `src/modules/central/keys/` (scopes, key material,
+  signature, replay guard, repository, service, authenticator). The owner asked for
+  post-quantum keys during the task and approved `@noble/post-quantum`: an issued key is an
+  ML-DSA-65 seed (`mcc_<id>.<seed>`), the server keeps the public key, and each request is
+  signed (`MCC-MLDSA65 key=,ts=,nonce=,sig=`) over method, path, timestamp, nonce and body hash.
+  `express.json` keeps the raw body (`src/http/rawBody.ts`) for that check. `mountCentral` takes `{ masterKey, ratePerMinute }` and
   guards each prefix with its family scope plus a per caller window limiter
   (`MCCENTRAL_RATE_LIMIT_PER_MINUTE`, default 1200).
 - `npm run central-key -- create|list|revoke` in `src/cli/`.

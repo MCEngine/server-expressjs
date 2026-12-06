@@ -17,6 +17,7 @@ updated: 2026-12-05
 
 - Node 22 or later, ES modules, Express 5, TypeScript 5.8 in strict mode, from `package.json`
 - Kysely over SQLite, PostgreSQL, MySQL and MariaDB; Zod for the environment schema
+- `@noble/post-quantum` for the ML-DSA-65 signatures of issued central API keys
 - Vitest with Supertest; Docker image on `node:22-bookworm-slim`
 
 ## Repository Map

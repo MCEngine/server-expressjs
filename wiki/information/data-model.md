@@ -447,10 +447,10 @@ Where a plugin parses an integer id, the key is auto-numbered (`serial` on Postg
 
 ### `central_api_keys`
 
-Keys issued with `npm run central-key`. `id` (UUID), unique `name`, `key_prefix` (the first
-twelve characters, to tell keys apart), unique `key_hash` (SHA-256 hex of the key; the key itself
-is never stored), `scopes` (comma separated route families or `*`), `created_at`,
-`last_used_at` (written at most once a minute) and `revoked_at` (null while active).
+Keys issued with `npm run central-key`. `id` (UUID, also the `key=` of a signature), unique
+`name`, `public_key` (Base64 of the raw 1952 byte ML-DSA-65 public key; the seed that signs is
+never stored), `scopes` (comma separated route families or `*`), `created_at`, `last_used_at`
+(written at most once a minute) and `revoked_at` (null while active).
 
 ### MCIdentity family
 
