@@ -655,6 +655,18 @@ export interface McrealmEquipmentTable extends UniverseEquipmentTable {
   realm_id: string;
 }
 
+/** A scoped key for the central plugin routes; only its SHA-256 is kept. */
+export interface CentralApiKeysTable {
+  id: string;
+  name: string;
+  key_prefix: string;
+  key_hash: string;
+  scopes: string;
+  created_at: Timestamp;
+  last_used_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+}
+
 export interface Database {
   accounts: AccountsTable;
   account_profiles: AccountProfilesTable;
@@ -727,6 +739,7 @@ export interface Database {
   mcrealm_account_inventory: McrealmPageTable;
   mcrealm_account_equipment: McrealmEquipmentTable;
   mcrealm_account_enderchest: McrealmPageTable;
+  central_api_keys: CentralApiKeysTable;
 }
 
 export type Account = Selectable<AccountsTable>;

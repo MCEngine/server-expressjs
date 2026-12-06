@@ -12,6 +12,7 @@ import { migration007CentralKnowledge } from './migrations/007-central-knowledge
 import { migration008CentralMcstory } from './migrations/008-central-mcstory.js';
 import { migration009McstoryAccounts } from './migrations/009-mcstory-accounts.js';
 import { migration010CentralUniverse } from './migrations/010-central-universe.js';
+import { migration011CentralApiKeys } from './migrations/011-central-api-keys.js';
 
 /**
  * The migrations, in order, as a literal list.
@@ -33,6 +34,7 @@ export function migrations(types: DialectTypes): Record<string, Migration> {
     '008-central-mcstory': migration008CentralMcstory(types),
     '009-mcstory-accounts': migration009McstoryAccounts(types),
     '010-central-universe': migration010CentralUniverse(types),
+    '011-central-api-keys': migration011CentralApiKeys(types),
   };
 }
 
