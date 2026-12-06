@@ -52,14 +52,14 @@ lease holder may upload it.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | This record | `plan/realm-multiverse-access` | |
-| 2 | API keys, key rename, rate limit, strict bodies | `feat/central-api-keys` | |
-| 3 | World open, close and access rules | `feat/world-access` | |
-| 4 | Account membership | `feat/account-membership` | |
-| 5 | Realm open, close and access check | `feat/realm-access` | |
-| 6 | Instance registry, world leases, transfer tickets | `feat/instance-registry` | |
-| 7 | World bundles | `feat/world-bundles` | |
-| 8 | Release 0.8.0 | `release/0.8.0` | |
+| 1 | This record | `plan/realm-multiverse-access` | #73 |
+| 2 | API keys, key rename, rate limit, strict bodies | `feat/central-api-keys` | #74 |
+| 3 | World open, close and access rules | `feat/world-access` | #75 |
+| 4 | Account membership | `feat/account-membership` | #76 |
+| 5 | Realm open, close and access check | `feat/realm-access` | #77 |
+| 6 | Instance registry, world leases, transfer tickets | `feat/instance-registry` | #78 |
+| 7 | World bundles | `feat/world-bundles` | #79 |
+| 8 | Release 0.8.0 | `release/0.8.0` | #80 |
 
 MCRealm/mcrealm and MCMultiverse/mcmultiverse depend on this chain and merge after it.
 
@@ -125,3 +125,9 @@ The record and the open work item. Nothing else changes.
 - Migration `016-world-bundles` and `src/modules/central/mcrealm/bundles/`: upload by the lease
   holder only, download with the hash, replaced objects deleted.
   `MCCENTRAL_WORLD_BUNDLE_MAX_MB` (default 1024). `createCentralServices` now needs `storage`.
+
+### Task 8 — release/0.8.0
+
+- `version` 0.8.0 in `package.json` and `package-lock.json`, `wiki/logs/0/8/0/CHANGELOG.md`,
+  project status and open work closed. `npm run check` passed (419 tests) and `npm run build`
+  passed.
